@@ -1,4 +1,4 @@
-import { App } from "@slack/bolt";
+import { App, BlockAction, ButtonAction, } from "@slack/bolt";
 import process from "node:process";
 import "@std/dotenv/load"; // need otherwise "Missing environment variables. Check for your bot & app tokens." this is deprecated though
 import { parse } from "jsr:@libs/xml";
@@ -119,11 +119,36 @@ app.command("/national-issues", async ({command, ack, respond}) => {
             // if (issue.nation.id = isInDatabase) {} =
             console.log(`Issue #${issueItem.id}: ${issueItem.title} `); 
             // <insert blocks for each issue here>
-
+            
             console.log(issueItem.id);
+            let elements = [];
+
             for (const opt of issueItem.options) {
                 console.log(`Option #${opt.id}: ${opt.text} `);
+                elements.push({
+                    type: 'button',
+                    text: { type: 'plain_text', text: opt.text },
+                    action_id: 'vote_button',
+                    value: opt.id,
+                })
             }
+
+            const blocks = [
+                {
+                    type: 'plain_text',
+                    text: issueItem.text,
+                },
+                {
+                    type: 'actions',
+                    block_id: issueItem.id,
+                    elements: elements,
+                },
+            ];
+            await app.client.chat.postMessage({
+                channel: command.channel_id,
+                text: issueItem.text,
+                // blocks: blocks, // the option text is too long for each button sadly (76)
+            })
         }
         
         respond({text: await JSON.stringify(await parseIssues(rawIssues))})
@@ -171,17 +196,20 @@ export async function parseIssues(XML: string): Promise<nationIssue[]> {
     return parsedIssues;
 }
 
-async function respondToIssue(issueId: string, chosenOption: number) {
+async function answerIssue(issueId: string, chosenOptionId: number) {
+    // const body = new URLSearchParams();
     const request = await fetch(
         // `https://www.nationstates.net/cgi-bin/api.cgi?nation=${nation}&q=issue&id${issueId}`,    {
-        `https://www.nationstates.net/cgi-bin/api.cgi?nation=${nation}&c=issue&id=${issueId}&option=${chosenOption}`,    {
+        `https://www.nationstates.net/cgi-bin/api.cgi?nation=${nation}&c=issue&id=${issueId}&option=${chosenOptionId}`,    {
             method: "POST",
             headers: {
-            "Authorisation": nation,
-            "X-Password": password
-        }
+                "Authorisation": userAgent,
+                "X-Password": password
+            },
+            // body,
     });
-    return request;
+    const xmlText = await request.text();
+    return parse(xmlText);
 }
 
 async function fetchIssues() {
@@ -200,6 +228,22 @@ async function fetchIssues() {
     // console.log(response);
     return issueBody;
 }
+
+app.action<BlockAction<ButtonAction>>(`answer-issue`, async ({ ack, action, say, body, client, logger}) => {
+  await ack();
+  try {
+    // answerIssue();
+    const issueId = await action.block_id; // block id to collect the issueid
+    const optionId = await action.value;
+
+    logger.info(`Answered issue `)
+    
+    console.log(`Answered issue after close`);  
+    } catch (error) {
+      console.log(error);
+      logger.error(error);
+    }  
+})
 
 async function fetchNotices(){ const noticeResponse = await fetch(`https://www.nationstates.net/cgi-bin/api.cgi?nation=${nation}&q=notices`,
     {method:"GET",headers:{"User-Agent": userAgent, "X-Password": password}}); const body=await noticeResponse.text(); return body;}
