@@ -1,7 +1,9 @@
-import { App, BlockAction, ButtonAction, } from "@slack/bolt";
+import { App, BlockAction, ButtonAction, FileInstallationStore, } from "@slack/bolt";
 import process from "node:process";
+import sharp from "npm:sharp";
 import "@std/dotenv/load"; // need otherwise "Missing environment variables. Check for your bot & app tokens." this is deprecated though
 import { parse } from "jsr:@libs/xml";
+import { error } from "node:console";
 const botToken = process.env.BOT_TOKEN;
 const appToken = process.env.APP_TOKEN;
 const password: string = process.env.PASSWORD ?? "";
@@ -12,11 +14,12 @@ let storedIssues = {};
 let loginPin: string  = '4'; // placeholder number. dodgy null type guard
 let autologin: string | null = 'default';
 
+const chamberChannel = process.env.NOTIFICATION_CHANNEL;
 const legislationUsergroup = process.env.USERGROUP; // people who can vote
 // import { Database } from "jsr:@db/sqlite";
 
-if ( !botToken ) { // Missing env safeguard
-  throw new Error("Missing environment variables. Check for your bot & app tokens.");
+if ( !botToken || !chamberChannel || !legislationUsergroup ) { // Missing env safeguard
+  throw new Error("Missing environment variables. Check for your bot & app tokens, or the channels you configured.");
 }
 
 export const app = new App({
@@ -69,18 +72,22 @@ app.command("/nationstates", async ({ command, ack, respond }) => {
     const payload = await getNation(`placeholder`) ?? {NATION: {NAME: "null"}};
     // const name = payload.NATION.NAME;
     await respond(
-        { text: `__${String(payload.NATION.NAME)}__ \n
-        *Type*: ${JSON.stringify(payload.NATION.TYPE)} 
-        *Category*: ${JSON.stringify(payload.NATION.CATEGORY)}
-        *Motto*: ${JSON.stringify(payload.NATION.MOTTO)}
-        *UN Status*: ${JSON.stringify(payload.NATION.UNSTATUS)}
-        *Issues Answered*: ${JSON.stringify(payload.NATION.ISSUES_ANSWERED)}
-        *Region*: ${JSON.stringify(payload.NATION.REGION)}
-        *Population*: ${JSON.stringify(payload.NATION.POPULATION)}
-        *Tax*: ${JSON.stringify(payload.NATION.TAX)}
-        *Flag*: ${String(payload.NATION.FLAG)}
-        *Currency*: ${JSON.stringify(payload.NATION.CURRENCY)}`,
-        blocks: [
+        {   text: String(payload.NATION.NAME),
+            blocks: [ 
+            { "type": 'markdown',
+            text: 
+            `# __${String(payload.NATION.NAME)}__\n
+*Type*: ${JSON.stringify(payload.NATION.TYPE)} 
+*Category*: ${JSON.stringify(payload.NATION.CATEGORY)}
+*Motto*: ${JSON.stringify(payload.NATION.MOTTO)}
+*UN Status*: ${JSON.stringify(payload.NATION.UNSTATUS)}
+*Issues Answered*: ${JSON.stringify(payload.NATION.ISSUES_ANSWERED)}
+*Region*: ${JSON.stringify(payload.NATION.REGION)}
+*Population*: ${JSON.stringify(payload.NATION.POPULATION)}
+*Tax*: ${JSON.stringify(payload.NATION.TAX)}
+*Flag*: ${String(payload.NATION.FLAG)}
+*Currency*: ${JSON.stringify(payload.NATION.CURRENCY)}`,
+        // blocks: [
         /*
         {"type": "image", "title": { "type": "plain_text", "text": `Flag of ${String(payload.NATION.NAME)}`}, "image_url": String(payload.NATION.FLAG), "alt_text": `Flag of ${String(payload.NATION.NAME)}` },
         {
@@ -96,7 +103,7 @@ app.command("/nationstates", async ({ command, ack, respond }) => {
             *Tax*: ${JSON.stringify(payload.NATION.TAX)}
             *Currency*: ${JSON.stringify(payload.NATION.CURRENCY)}`
         },*/
-        ]
+        }]
         }
     )
     }catch (error) {console.log(error);}
@@ -229,10 +236,36 @@ async function fetchIssues() {
     return issueBody;
 }
 
+async function postIssues(channel:string, issues: nationIssue[]) {
+    // const rawIssues : any = await fetchIssues();
+    // const parsedIssues = await parseIssues(rawIssues);
+
+    for (const issue of issues) {
+        issue.text
+    }
+
+    app.client.chat.postMessage({
+        channel: channel,
+        text: "",
+        blocks: [
+            
+        ]
+    })
+}
+
 app.action<BlockAction<ButtonAction>>(`answer-issue`, async ({ ack, action, say, body, client, logger}) => {
   await ack();
   try {
     // answerIssue();
+    const groupUsers = await client.usergroups.users.list({
+        usergroup: legislationUsergroup! 
+    })
+
+    if (!groupUsers.users?.includes(body.user.id)) {
+        say("You are not a legislator permitted to complete this action.");
+        return;
+    }
+
     const issueId = await action.block_id; // block id to collect the issueid
     const optionId = await action.value;
 
@@ -306,9 +339,12 @@ async function login() {
     // response
 }
 
-Deno.cron("daily issues", "0 0 * * *", async () => {
+Deno.cron("Fetch Daily Issues", "0 0 * * *", async () => {
     // await fetchDailyIssues();
-    await fetchIssues();
+    const rawIssues : any = await fetchIssues();
+    const parsedIssues = await parseIssues(rawIssues);
+
+    await postIssues(chamberChannel!, parsedIssues);
 });
 
 (async () => {
@@ -316,10 +352,17 @@ Deno.cron("daily issues", "0 0 * * *", async () => {
     console.log("At your service!")
 })();
 
-async function sendMessage(channelId: string, message: string) {
+// Big util function using most* optional args in https://docs.slack.dev/reference/methods/chat.postMessage/ as of 27.11.26. wow broadcast
+
+async function sendMessage(
+    channelId: string, message: string, attachments?: object[], blocks?: object[], /*current_last_draft_updated_ts?: string,*/ icon_emoji?: string, icon_url?:string, link_names?: boolean, 
+        markdown_text?:string, metadata?: object, mrkdwn?: boolean, parse?: any, reply_broadcast?:boolean, /*text?: string, optional but I used message alr so */ 
+        thread_ts?:string, unfurl_links?:boolean, unfurl_media?:boolean, username?:string, unfurl_app_links?:boolean,
+    ) {
     await app.client.chat.postMessage({
         channel: channelId,
-        text: message
+        text: message,
+        // blocks: blocks,
     });
 };
 
