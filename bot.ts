@@ -1,9 +1,8 @@
-import { App, BlockAction, ButtonAction, FileInstallationStore, } from "@slack/bolt";
+import { App, BlockAction, ButtonAction, FileInstallationStore, webApi, } from "@slack/bolt";
 import process from "node:process";
 import sharp from "npm:sharp";
 import "@std/dotenv/load"; // need otherwise "Missing environment variables. Check for your bot & app tokens." this is deprecated though
 import { parse } from "jsr:@libs/xml";
-import { error } from "node:console";
 const botToken = process.env.BOT_TOKEN;
 const appToken = process.env.APP_TOKEN;
 const password: string = process.env.PASSWORD ?? "";
@@ -70,9 +69,11 @@ app.command("/nationstates", async ({ command, ack, respond }) => {
     const args = rawArgs.map(arg => arg.replace(/^["']|["']$/g, '')); // regex from googlai to add options since slack doesnt do this natively it seems 🥀
 
     const payload = await getNation(`placeholder`) ?? {NATION: {NAME: "null"}};
+    const flagImage = await convertUploadSvg(payload.NATION.FLAG!, "Flag of this country");
     // const name = payload.NATION.NAME;
     await respond(
         {   text: String(payload.NATION.NAME),
+            unfurl_media: true,
             blocks: [ 
             { "type": 'markdown',
             text: 
@@ -85,8 +86,9 @@ app.command("/nationstates", async ({ command, ack, respond }) => {
 *Region*: ${JSON.stringify(payload.NATION.REGION)}
 *Population*: ${JSON.stringify(payload.NATION.POPULATION)}
 *Tax*: ${JSON.stringify(payload.NATION.TAX)}
-*Flag*: ${String(payload.NATION.FLAG)}
-*Currency*: ${JSON.stringify(payload.NATION.CURRENCY)}`,
+*Currency*: ${JSON.stringify(payload.NATION.CURRENCY)}
+*Flag*: <${await convertUploadSvg(payload.NATION.FLAG!, "Flag of this country")}| >
+`,},
         // blocks: [
         /*
         {"type": "image", "title": { "type": "plain_text", "text": `Flag of ${String(payload.NATION.NAME)}`}, "image_url": String(payload.NATION.FLAG), "alt_text": `Flag of ${String(payload.NATION.NAME)}` },
@@ -103,10 +105,11 @@ app.command("/nationstates", async ({ command, ack, respond }) => {
             *Tax*: ${JSON.stringify(payload.NATION.TAX)}
             *Currency*: ${JSON.stringify(payload.NATION.CURRENCY)}`
         },*/
-        }]
+        // {type: "image", alt_text: payload.NATION.FLAG, slack_file: {id: flagImage!,},},
+        ]
         }
     )
-    }catch (error) {console.log(error);}
+    }catch (error) {console.error(error);}
 });
 
 app.command("/national-notifs", async ({ command, ack, respond }) => {
@@ -236,7 +239,7 @@ async function fetchIssues() {
     return issueBody;
 }
 
-async function postIssues(channel:string, issues: nationIssue[]) {
+async function postIssues(channel:string, issues: nationIssue[], issue?: nationIssue) {
     // const rawIssues : any = await fetchIssues();
     // const parsedIssues = await parseIssues(rawIssues);
 
@@ -246,7 +249,7 @@ async function postIssues(channel:string, issues: nationIssue[]) {
 
     app.client.chat.postMessage({
         channel: channel,
-        text: "",
+        text: issues[0].text,
         blocks: [
             
         ]
@@ -365,6 +368,36 @@ async function sendMessage(
         // blocks: blocks,
     });
 };
+
+async function convertUploadSvg(imageLink: string, fileName: string /*channel: string,*/) {
+    const res = await fetch(imageLink);
+    if (!res.ok) throw new Error(`HTTP error ${res.status}`);
+    // const svgString = await res.text();
+    const svgBuffer = await Buffer.from(await res.arrayBuffer());
+    console.log(svgBuffer);
+    // const imgBuffer = await sharp(new TextEncoder().encode(svgString), {density: 300 })
+    const imgBuffer = await sharp(svgBuffer, {density: 200 }).resize(1500).png(/*{quality: 90}*/).toBuffer();
+
+    console.log("Uploading bytes:", imgBuffer.length); // MUST be > 0 (e.g., 5000+)
+    if (imgBuffer.length === 0) {
+        throw new Error("Sharp produced a 0-byte image!");
+    }
+
+    const uploadRes = await app.client.filesUploadV2({ // files.uploadv2 has dodgy return
+        // channel_id: channel,
+        channel_id: `D0CME8EQRHU`, // dm to installer/manager to unfurl properly (ad hoc fix at one point)
+        file: imgBuffer,
+        filename: `${fileName}.png`,//imageLink,
+        title: fileName,
+    });
+    console.log(uploadRes);
+    // const permalink = (uploadRes.files[0].files[0] as {permalink?: string} | undefined)?.permalink; // dodgy google workaround for `Error: Property 'permalink' does not exist on type 'FilesCompleteUploadExternalResponse'.`
+    const permalink = await uploadRes.files[0].files![0].permalink; // okay its double nested and its just possibly null
+    const image_id = await uploadRes.files[0].files![0].id;
+
+    return permalink;
+    // return image_id;
+}
 
 async function reactToMessage(channel: string, emojiName: string, timestamp: string) {
     const response = await app.client.reactions.add({
