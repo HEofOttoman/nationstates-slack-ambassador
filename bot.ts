@@ -69,15 +69,15 @@ app.command("/nationstates", async ({ command, ack, respond }) => {
     const args = rawArgs.map(arg => arg.replace(/^["']|["']$/g, '')); // regex from googlai to add options since slack doesnt do this natively it seems 🥀
 
     const payload = await getNation(`placeholder`) ?? {NATION: {NAME: "null"}};
-    const flagImage = await convertUploadSvg(payload.NATION.FLAG!, "Flag of this country");
+    const flagImage = await convertUploadSvg(payload.NATION.FLAG!, `Flag of ${payload.NATION.FLAG}`);
+    if (!flagImage){ console.log(`Missing flag image`); return; }
     // const name = payload.NATION.NAME;
     await respond(
         {   text: String(payload.NATION.NAME),
             unfurl_media: true,
             blocks: [ 
             { "type": 'markdown',
-            text: 
-            `# __${String(payload.NATION.NAME)}__\n
+            text: `# __${String(payload.NATION.NAME)}__\n
 *Type*: ${JSON.stringify(payload.NATION.TYPE)} 
 *Category*: ${JSON.stringify(payload.NATION.CATEGORY)}
 *Motto*: ${JSON.stringify(payload.NATION.MOTTO)}
@@ -87,26 +87,11 @@ app.command("/nationstates", async ({ command, ack, respond }) => {
 *Population*: ${JSON.stringify(payload.NATION.POPULATION)}
 *Tax*: ${JSON.stringify(payload.NATION.TAX)}
 *Currency*: ${JSON.stringify(payload.NATION.CURRENCY)}
-*Flag*: <${await convertUploadSvg(payload.NATION.FLAG!, "Flag of this country")}| >
-`,},
-        // blocks: [
-        /*
-        {"type": "image", "title": { "type": "plain_text", "text": `Flag of ${String(payload.NATION.NAME)}`}, "image_url": String(payload.NATION.FLAG), "alt_text": `Flag of ${String(payload.NATION.NAME)}` },
-        {
-            "type": "markdown",
-            "text": `#${JSON.stringify(payload.NATION.NAME)}
-            *Type*: ${JSON.stringify(payload.NATION.TYPE)} 
-            *Category*: ${JSON.stringify(payload.NATION.CATEGORY)}
-            *Motto*: ${JSON.stringify(payload.NATION.MOTTO)}
-            *UN Status*: ${JSON.stringify(payload.NATION.UNSTATUS)}
-            *Issues Answered*: ${JSON.stringify(payload.NATION.ISSUES_ANSWERED)}
-            *Region*: ${JSON.stringify(payload.NATION.REGION)}
-            *Population*: ${JSON.stringify(payload.NATION.POPULATION)}
-            *Tax*: ${JSON.stringify(payload.NATION.TAX)}
-            *Currency*: ${JSON.stringify(payload.NATION.CURRENCY)}`
-        },*/
-        // {type: "image", alt_text: payload.NATION.FLAG, slack_file: {id: flagImage!,},},
-        ]
+*Flag*: ${String(payload.NATION.FLAG)}
+`},
+        // {"type": "image", "title": { "type": "plain_text", "text": `Flag of ${String(payload.NATION.NAME)}`}, "image_url": String(payload.NATION.FLAG), "alt_text": `Flag of ${String(payload.NATION.NAME)}` },
+        {type: "image", title: {type: "plain_text", text: String(payload.NATION.NAME)}, alt_text: String(payload.NATION.FLAG), slack_file: {id: flagImage,},},
+    ]
         }
     )
     }catch (error) {console.error(error);}
@@ -376,7 +361,7 @@ async function convertUploadSvg(imageLink: string, fileName: string /*channel: s
     const svgBuffer = await Buffer.from(await res.arrayBuffer());
     console.log(svgBuffer);
     // const imgBuffer = await sharp(new TextEncoder().encode(svgString), {density: 300 })
-    const imgBuffer = await sharp(svgBuffer, {density: 200 }).resize(1500).png(/*{quality: 90}*/).toBuffer();
+    const imgBuffer = await sharp(svgBuffer, {density: 200 }).resize(750).png(/*{quality: 90}*/).toBuffer();
 
     console.log("Uploading bytes:", imgBuffer.length); // MUST be > 0 (e.g., 5000+)
     if (imgBuffer.length === 0) {
@@ -395,8 +380,8 @@ async function convertUploadSvg(imageLink: string, fileName: string /*channel: s
     const permalink = await uploadRes.files[0].files![0].permalink; // okay its double nested and its just possibly null
     const image_id = await uploadRes.files[0].files![0].id;
 
-    return permalink;
-    // return image_id;
+    // return permalink;
+    return image_id;
 }
 
 async function reactToMessage(channel: string, emojiName: string, timestamp: string) {
