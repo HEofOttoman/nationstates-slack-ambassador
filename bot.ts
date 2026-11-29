@@ -1,4 +1,5 @@
-import { App, BlockAction, ButtonAction, FileInstallationStore, webApi, } from "@slack/bolt";
+import { App, BlockAction, ButtonAction, webApi, } from "@slack/bolt";
+import { KnownBlock, } from "@slack/types"
 import process from "node:process";
 import sharp from "npm:sharp";
 import "@std/dotenv/load"; // need otherwise "Missing environment variables. Check for your bot & app tokens." this is deprecated though
@@ -8,14 +9,16 @@ const appToken = process.env.APP_TOKEN;
 const password: string = process.env.PASSWORD ?? "";
 const nation=`democratic_republic_of_hack_club`;
 const userAgent = `${nation}, ${process.env.USER_AGENT}`;
+
+const chamberChannel = process.env.NOTIFICATION_CHANNEL;
+const legislationUsergroup = process.env.USERGROUP; // people who can vote
+const slackCanvas = process.env.SLACK_CANVAS_ID;
+// import { Database } from "jsr:@db/sqlite";
+
 let isLoggedIn = false;
 let storedIssues = {};
 let loginPin: string  = '4'; // placeholder number. dodgy null type guard
 let autologin: string | null = 'default';
-
-const chamberChannel = process.env.NOTIFICATION_CHANNEL;
-const legislationUsergroup = process.env.USERGROUP; // people who can vote
-// import { Database } from "jsr:@db/sqlite";
 
 if ( !botToken || !chamberChannel || !legislationUsergroup ) { // Missing env safeguard
   throw new Error("Missing environment variables. Check for your bot & app tokens, or the channels you configured.");
@@ -99,13 +102,14 @@ app.command("/nationstates", async ({ command, ack, respond }) => {
 
 app.command("/national-notifs", async ({ command, ack, respond }) => {
     try{await ack();
+        if (!isUserInGroup(command.user_id)) {  return;    }
         const notifs = await fetchNotifications();
         respond({text: notifs})
     } catch(error) {console.error(error)}
 });
 
 app.command("/national-issues", async ({command, ack, respond}) => {
-    try {await ack(); // was causing issues
+    try {await ack(); // was causing issues without ofc
         const rawIssues :any = await fetchIssues();
         // respond({text: issues})
         const issues = await parseIssues(rawIssues); // ah ofc I have to parse it first
@@ -116,33 +120,70 @@ app.command("/national-issues", async ({command, ack, respond}) => {
             // <insert blocks for each issue here>
             
             console.log(issueItem.id);
-            let elements = [];
-
-            for (const opt of issueItem.options) {
+            // let elements = [];
+            /*for (const opt of issueItem.options) {
                 console.log(`Option #${opt.id}: ${opt.text} `);
                 elements.push({
                     type: 'button',
                     text: { type: 'plain_text', text: opt.text },
-                    action_id: 'vote_button',
+                    action_id: 'issue-vote',
                     value: opt.id,
                 })
-            }
+            }*/
 
-            const blocks = [
+            // const blocks = [
+            let blocks: KnownBlock[] = [
                 {
-                    type: 'plain_text',
-                    text: issueItem.text,
+                    type: "markdown", // note to self plain_text doesnt exist
+                    // text: issueItem.text,
+                    text: `# Issue #${issueItem.id}\n${issueItem.text}`,
+                },
+                // {                    type: 'actions',                    block_id: issueItem.id,                    elements: elements,                },
+                {
+                    type: "image",
+                    title: {type: "plain_text", text: `Banner 1: ${issueItem.pic1}`,},
+                    block_id: "pic1",
+                    image_url: `https://nationstates.net/images/banners/${issueItem.pic1}.jpg`, // example: b38? https://www.nationstates.net/images/banners/b38.jpg 
+                    alt_text: `${issueItem.pic1}.jpg`
                 },
                 {
-                    type: 'actions',
-                    block_id: issueItem.id,
-                    elements: elements,
+                    type: "image",
+                    title: {type: "plain_text", text: `Banner 2: ${issueItem.pic2}`,},
+                    block_id: "pic2",
+                    image_url: `https://nationstates.net/images/banners/${issueItem.pic2}.jpg`, // example: b38? https://www.nationstates.net/images/banners/b38.jpg 
+                    alt_text: `${issueItem.pic2}.jpg`
                 },
+                /*{                    type: "section",                    text: {                        "type": "mrkdwn",                        "text": issueItem.options[0].text,                    },
+                    accessory: {
+                        "type": "button",
+                        "text": {"type":"primary", "text": "option #0"},
+                        "style": "primary",
+                        "value": "approve",
+                        "action_id": "issue-vote"                    },                },*/
             ];
+
+                for (const opt of issueItem.options) {
+                    console.log(`Option #${opt.id}: ${opt.text} `);
+                    blocks.push({
+                        type: "section",
+                        text: {
+                            type: "plain_text",
+                            text: opt.text,
+                        },
+                        accessory: {
+                            type: "button",
+                            text: {type:"plain_text", text: String(opt.id)},
+                            style: "primary",
+                            action_id: "issue-vote",
+                            value: String(opt.id), // because of issue `Error: Type 'String' is not assignable to type 'string'.  'string' is a primitive, but 'String' is a wrapper object. Prefer using 'string' when possible.
+                        },
+                    },)
+            }
+            
             await app.client.chat.postMessage({
                 channel: command.channel_id,
                 text: issueItem.text,
-                // blocks: blocks, // the option text is too long for each button sadly (76)
+                blocks: blocks, // the option text is too long for each button sadly (76)
             })
         }
         
@@ -158,9 +199,9 @@ interface nationIssue {
         text: string;
         author: string;
         editor?: string;
-        pictures: string[];
-        // pic1: string;
-        // pic2: string;
+        pictures?: string[];
+        pic1?: string;
+        pic2?: string;
         newspaper?: string
         // OPTION_0: string;
         options: Array<{id: String, text: string}>
@@ -178,7 +219,9 @@ export async function parseIssues(XML: string): Promise<nationIssue[]> {
         text: String(issue.TEXT),
         author: String(issue.AUTHOR),
         // editor: String(issue.EDITOR),
-        pictures: [issue.PIC1, issue.PIC2].filter(Boolean),
+        // pictures: [issue.PIC1, issue.PIC2].filter(Boolean),
+        pic1: issue.PIC1,
+        pic2: issue.PIC2,
         newspaper: String(issue.NEWSPAPER),
         options: XMLtoArray(issue.OPTION).map((opt: any) => ({ // yea idk
             // id: String(opt.ID ?? ""),
@@ -221,6 +264,7 @@ async function fetchIssues() {
     });
     const issueBody = await response.text();
     // console.log(response);
+    console.log(issueBody);
     return issueBody;
 }
 
@@ -363,6 +407,9 @@ async function convertUploadSvg(imageLink: string, fileName: string /*channel: s
     // const imgBuffer = await sharp(new TextEncoder().encode(svgString), {density: 300 })
     const imgBuffer = await sharp(svgBuffer, {density: 200 }).resize(750).png(/*{quality: 90}*/).toBuffer();
 
+    // hashing, uploading the hash name every uniquue byte?
+    const hash = Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256", svgBuffer)));
+
     console.log("Uploading bytes:", imgBuffer.length); // MUST be > 0 (e.g., 5000+)
     if (imgBuffer.length === 0) {
         throw new Error("Sharp produced a 0-byte image!");
@@ -384,15 +431,20 @@ async function convertUploadSvg(imageLink: string, fileName: string /*channel: s
     return image_id;
 }
 
+async function tallyVotes(channel:string, timestamp: string){
+    const reactions = readReactions(channel, timestamp);
+    const entries = Object.entries(reactions)
+
+    // const ranked = entries.map();
+
+}
 async function reactToMessage(channel: string, emojiName: string, timestamp: string) {
     const response = await app.client.reactions.add({
         channel: channel,
         name: emojiName,
-        timestamp: timestamp
-    })
-    
+        timestamp: timestamp,
+    })        
     const reactions = await response;
-
 }
 
 async function readReactions(channel: string, timestamp: string) {
@@ -401,8 +453,24 @@ async function readReactions(channel: string, timestamp: string) {
         timestamp: timestamp
     });
     const reactions = await response.message?.reactions || [];
+    if (reactions == undefined) return;
 
+    let reactionList: Object[] = [];
     for (const reaction of reactions) {
-        console.log(reaction.name, reaction.count)
+        console.log(reaction.name, reaction.count);
+        reactionList.push({name: reaction.name, count: reaction.count});
+    }
+}
+
+async function isUserInGroup(userId:string, client?: webApi.WebClient) {
+    
+    const groupUsers = await app.client.usergroups.users.list({
+        usergroup: legislationUsergroup!,
+    })
+
+    if (groupUsers.users?.includes(userId)) {
+        return true
+    } else {
+        return false
     }
 }
