@@ -4,6 +4,7 @@ import process from "node:process";
 import sharp from "npm:sharp";
 import "@std/dotenv/load"; // need otherwise "Missing environment variables. Check for your bot & app tokens." this is deprecated though
 import { parse } from "jsr:@libs/xml";
+import { delay } from "jsr:@std/async/delay"
 const botToken = process.env.BOT_TOKEN;
 const appToken = process.env.APP_TOKEN;
 const password: string = process.env.PASSWORD ?? "";
@@ -19,6 +20,7 @@ let isLoggedIn = false;
 let storedIssues = {};
 let loginPin: string  = '4'; // placeholder number. dodgy null type guard
 let autologin: string | null = 'default';
+let votingPeriodMin : number = 30;
 
 if ( !botToken || !chamberChannel || !legislationUsergroup ) { // Missing env safeguard
   throw new Error("Missing environment variables. Check for your bot & app tokens, or the channels you configured.");
@@ -29,6 +31,9 @@ export const app = new App({
   appToken: appToken,
   socketMode: true,
 });
+
+const botUserID = (await app.client.auth.test()).user_id ?? process.env.BOT_USER_ID; // for files, env config shoudlnt be necessary at all
+console.log(botUserID);
 
 // response shape of one of many from one like https://www.nationstates.net/cgi-bin/api.cgi?nation=testlandia
 interface nationStates{
@@ -102,14 +107,18 @@ app.command("/nationstates", async ({ command, ack, respond }) => {
 
 app.command("/national-notifs", async ({ command, ack, respond }) => {
     try{await ack();
-        if (!isUserInGroup(command.user_id)) {  return;    }
+        // if (await isUserInGroup(command.user_id) == false) 
+        if (await !isUserInGroup(command.user_id)) // this syntax does not work. I am not yet a legislator so I am aborting this 
+            {  respond(`You must be one of the <!subteam^${legislationUsergroup}> to do this action.`); return;    };
         const notifs = await fetchNotifications();
         respond({text: notifs})
     } catch(error) {console.error(error)}
 });
 
-app.command("/national-issues", async ({command, ack, respond}) => {
+app.command("/national-issues", async ({command, ack, respond,logger}) => {
     try {await ack(); // was causing issues without ofc
+        if (command.channel_id != chamberChannel) { await respond({text: `You can only use this command in <#${chamberChannel}>!`}); logger.error(`Command used by ${command.user_id} outside of channel`); return;}
+
         const rawIssues :any = await fetchIssues();
         // respond({text: issues})
         const issues = await parseIssues(rawIssues); // ah ofc I have to parse it first
@@ -180,17 +189,32 @@ app.command("/national-issues", async ({command, ack, respond}) => {
                     },)
             }
             
-            await app.client.chat.postMessage({
+            const issueMessage = await app.client.chat.postMessage({
                 channel: command.channel_id,
                 text: issueItem.text,
                 blocks: blocks, // the option text is too long for each button sadly (76)
             })
+            // 🔽 this is a pain/will be a pain. one liner doesnt work unfortunately, so I do ANOTHER loop of issueitems
+            // await issueItem.options.forEach(option => {reactToMessage(command.channel_id, numberWords[Number(option.id)], issueMessage.ts!);});
+            for (const option of issueItem.options) {await reactToMessage(command.channel_id, numberWords[Number(option.id)], issueMessage.ts!);};
         }
         
-        respond({text: await JSON.stringify(await parseIssues(rawIssues))})
+        // await sleep(votingPeriodMin);
+        await new Promise((resolve) => setTimeout(resolve, votingPeriodMin * 1000 * 60 ))
+        // use @std/async/delay? to add abort with button?
         
+        // respond({text: await JSON.stringify(await parseIssues(rawIssues))})
+        
+        // const answerResponse = await answerIssue();
+        // await sendMessage(command.channel_id, );
+
     } catch (error) {   console.error(error);   }
 })
+
+async function issueAnswerCycle() {;}; // to put a lot of the code in the above app.command() to stop clutter
+
+const sleep = (mins: number) => new Promise((resolve) => setTimeout(resolve, mins * 1000 * 60)); // async delay, input in minutes
+const numberWords = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "twelve", "thirteen", "fourteen", "fifteen",];
 
 interface nationIssue {
     // issueId: string;
@@ -234,11 +258,23 @@ export async function parseIssues(XML: string): Promise<nationIssue[]> {
     return parsedIssues;
 }
 
+export interface issueRes {
+    ok: boolean;
+    error?: string;
+    desc: string;
+    rankings?: string[];
+    unlocks?: string[];
+    reclassifications?: string[];
+    new_policies?: string[];
+    removed_policies?: string[];
+    // options: Array<{id: String, text: string}>
+}
+
 async function answerIssue(issueId: string, chosenOptionId: number) {
     // const body = new URLSearchParams();
     const request = await fetch(
         // `https://www.nationstates.net/cgi-bin/api.cgi?nation=${nation}&q=issue&id${issueId}`,    {
-        `https://www.nationstates.net/cgi-bin/api.cgi?nation=${nation}&c=issue&id=${issueId}&option=${chosenOptionId}`,    {
+        `https://www.nationstates.net/cgi-bin/api.cgi?nation=${nation}&c=issue&issue=${issueId}&option=${chosenOptionId}`,    {
             method: "POST",
             headers: {
                 "Authorisation": userAgent,
@@ -246,8 +282,33 @@ async function answerIssue(issueId: string, chosenOptionId: number) {
             },
             // body,
     });
+    console.log(request);
     const xmlText = await request.text();
-    return parse(xmlText);
+    // return parse(xmlText);
+    const raw : any = parse(xmlText) as unknown;
+    // const rawResponse = await XMLtoArray(raw?.NATION?.ISSUE);
+    // const rawIssues = await XMLtoArray(raw?.NATION?.ISSUES?.ISSUE)
+    const rawResponse = raw?.NATION ?? raw?.NATION?.ISSUE;
+
+    if (!rawResponse|| rawResponse.ERROR) {
+        console.log("an error occured, response is null")
+        return
+    }
+
+    const parsed = rawResponse.map((item: any)=>({
+        desc: String(item.desc),
+
+    }))
+
+    const answerBody: issueRes = { ok: rawResponse.OK, desc: String(rawResponse.DESC), rankings: XMLtoArray(rawResponse.RANKINGS?.RANK).map((rank: any) =>{
+        const isPositive = Number(rank.CHANGE) >= 0 ? "+": "";
+        return `Stat #${rank["@id"]}: ${rank.SCORE} ${rank.CHANGE} / ${rank.PCHANGE}`
+        }),
+        unlocks: XMLtoArray(rawResponse.UNLOCKS?.BANNER).map((b:any) => `Unlocked ${b}`), // a 'community verified schema not fully documented in the api docs`
+        new_policies: XMLtoArray(rawResponse.NEW_POLICIES?.POLICY).map((p: any) => `New Policy - ${p.NAME}: ${p.DESC}`),
+        removed_policies: XMLtoArray(rawResponse.REMOVED_POLICIES?.POLICY).map((p: any) => `Removed Policy - ${p.NAME}`),
+    };
+    return answerBody
 }
 
 async function fetchIssues() {
@@ -371,6 +432,17 @@ async function login() {
     // response
 }
 
+// indev, unstable, subject to unwarned change
+async function writeDispatch() {
+    const response = await fetch(`https://nationstates.net/cgi-bin/api.cgi?nation=${nation}&`, {
+        method: "POST",
+        headers: {
+            "User-Agent": userAgent,
+            
+        }
+    })
+}
+
 Deno.cron("Fetch Daily Issues", "0 0 * * *", async () => {
     // await fetchDailyIssues();
     const rawIssues : any = await fetchIssues();
@@ -398,7 +470,8 @@ async function sendMessage(
     });
 };
 
-async function convertUploadSvg(imageLink: string, fileName: string /*channel: string,*/) {
+// Uploads given external image to slack or finds if one already exists in slack. Always returns Slack file id
+async function convertUploadSvg(imageLink: string, fileName: string /*channel: string,*/){/*:Promise<string>{*/
     const res = await fetch(imageLink);
     if (!res.ok) throw new Error(`HTTP error ${res.status}`);
     // const svgString = await res.text();
@@ -410,6 +483,15 @@ async function convertUploadSvg(imageLink: string, fileName: string /*channel: s
     // hashing, uploading the hash name every uniquue byte?
     const hash = Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256", svgBuffer)));
 
+    const existing = await app.client.files.list({
+        user: "botUser",
+        types: "images",
+        count: 50,
+    });
+    const match = existing.files?.find((f)=> f.title === `${String(hash)}`);
+    if (match?.id) 
+        return match?.id;
+
     console.log("Uploading bytes:", imgBuffer.length); // MUST be > 0 (e.g., 5000+)
     if (imgBuffer.length === 0) {
         throw new Error("Sharp produced a 0-byte image!");
@@ -419,7 +501,8 @@ async function convertUploadSvg(imageLink: string, fileName: string /*channel: s
         // channel_id: channel,
         channel_id: `D0CME8EQRHU`, // dm to installer/manager to unfurl properly (ad hoc fix at one point)
         file: imgBuffer,
-        filename: `${fileName}.png`,//imageLink,
+        // filename: `${fileName}.png`,//imageLink,
+        filename: `${hash}.png`,//imageLink,
         title: fileName,
     });
     console.log(uploadRes);
@@ -462,12 +545,11 @@ async function readReactions(channel: string, timestamp: string) {
     }
 }
 
-async function isUserInGroup(userId:string, client?: webApi.WebClient) {
-    
+async function isUserInGroup(userId:string, userGroup?: string, client?: webApi.WebClient): Promise<Boolean> {
     const groupUsers = await app.client.usergroups.users.list({
         usergroup: legislationUsergroup!,
     })
-
+        
     if (groupUsers.users?.includes(userId)) {
         return true
     } else {
