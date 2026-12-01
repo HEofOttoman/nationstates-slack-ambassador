@@ -75,8 +75,10 @@ app.command("/nationstates", async ({ command, ack, respond }) => {
     const rawArgs = command.text.match(/(?:[^\s"']+|"[^"]*"|'[^']*')+/g) || [];
     // Strip the surrounding quotes
     const args = rawArgs.map(arg => arg.replace(/^["']|["']$/g, '')); // regex from googlai to add options since slack doesnt do this natively it seems 🥀
+    const requestedNation = args[0] || nation;
 
-    const payload = await getNation(`placeholder`) ?? {NATION: {NAME: "null"}};
+    // const payload = await getNation(`placeholder`) ?? {NATION: {NAME: "null"}};
+    const payload = await getNation(requestedNation) ?? {NATION: {NAME: "null"}};
     const flagImage = await convertUploadSvg(payload.NATION.FLAG!, `Flag of ${payload.NATION.FLAG}`);
     if (!flagImage){ console.log(`Missing flag image`); return; }
     // const name = payload.NATION.NAME;
@@ -122,6 +124,7 @@ app.command("/national-issues", async ({command, ack, respond,logger}) => {
         const rawIssues :any = await fetchIssues();
         // respond({text: issues})
         const issues = await parseIssues(rawIssues); // ah ofc I have to parse it first
+        let issueMessages = [];
 
         for (const issueItem of issues) {
             // if (issue.nation.id = isInDatabase) {} =
@@ -153,14 +156,14 @@ app.command("/national-issues", async ({command, ack, respond,logger}) => {
                     title: {type: "plain_text", text: `Banner 1: ${issueItem.pic1}`,},
                     block_id: "pic1",
                     image_url: `https://nationstates.net/images/banners/${issueItem.pic1}.jpg`, // example: b38? https://www.nationstates.net/images/banners/b38.jpg 
-                    alt_text: `${issueItem.pic1}.jpg`
+                    alt_text: `${issueItem.pic1}.jpg`,
                 },
                 {
                     type: "image",
                     title: {type: "plain_text", text: `Banner 2: ${issueItem.pic2}`,},
                     block_id: "pic2",
                     image_url: `https://nationstates.net/images/banners/${issueItem.pic2}.jpg`, // example: b38? https://www.nationstates.net/images/banners/b38.jpg 
-                    alt_text: `${issueItem.pic2}.jpg`
+                    alt_text: `${issueItem.pic2}.jpg`,
                 },
                 /*{                    type: "section",                    text: {                        "type": "mrkdwn",                        "text": issueItem.options[0].text,                    },
                     accessory: {
@@ -194,23 +197,37 @@ app.command("/national-issues", async ({command, ack, respond,logger}) => {
                 text: issueItem.text,
                 blocks: blocks, // the option text is too long for each button sadly (76)
             })
-            // 🔽 this is a pain/will be a pain. one liner doesnt work unfortunately, so I do ANOTHER loop of issueitems
-            // await issueItem.options.forEach(option => {reactToMessage(command.channel_id, numberWords[Number(option.id)], issueMessage.ts!);});
+            // 🔽 this is a pain/will be a pain. one liner doesnt work unfortunately, so I do ANOTHER loop of issueitems. also if I get more than 10 imma be cooked
             for (const option of issueItem.options) {await reactToMessage(command.channel_id, numberWords[Number(option.id)], issueMessage.ts!);};
+            // await issueItem.options.forEach(option => {reactToMessage(command.channel_id, numberWords[Number(option.id)], issueMessage.ts!);});
+
+            await sleep(0.25);
+            // const reactions = await readReactions(command.channel_id, issueMessage.ts!);
+            const ranked = await tallyVotes(command.channel_id, issueMessage.ts!); // readReactions is alr called here
+            
+            const answerResponse = await answerIssue(issueItem.id, numberWords.indexOf(ranked.name));
+            let answerBlocks: KnownBlock[] = [];
+            // await sendMessage(command.channel_id, `${answerResponse?.desc}`, [], answerBlocks);
+            await app.client.chat.postMessage({ channel:command.channel_id, text:`${answerResponse?.desc}`, blocks: answerBlocks, thread_ts: issueMessage.ts!, reply_broadcast: true, });
+            
         }
-        
+        // yea how I gonna do multiple at once and wait each one. if I want one by one this will help but might make voting impossible
+
         // await sleep(votingPeriodMin);
-        await new Promise((resolve) => setTimeout(resolve, votingPeriodMin * 1000 * 60 ))
+        // await new Promise((resolve) => setTimeout(resolve, votingPeriodMin * 1000 * 60 ))
         // use @std/async/delay? to add abort with button?
         
         // respond({text: await JSON.stringify(await parseIssues(rawIssues))})
         
-        // const answerResponse = await answerIssue();
-        // await sendMessage(command.channel_id, );
+        // readReactions(issueMessages);
+        
+        // const answerResponse = await answerIssue(issues[0].id, Number(issues[0].options[9]));
+        // await sendMessage(command.channel_id, `${answerResponse?.desc}`);
 
     } catch (error) {   console.error(error);   }
 })
 
+// async function asyncIssueAnswerHandle() {;}; // so multiple issues can be voted at once without blocking?
 async function issueAnswerCycle() {;}; // to put a lot of the code in the above app.command() to stop clutter
 
 const sleep = (mins: number) => new Promise((resolve) => setTimeout(resolve, mins * 1000 * 60)); // async delay, input in minutes
@@ -221,7 +238,7 @@ interface nationIssue {
         id: string; // id has to be string. goes for everything below as well
         title: string;
         text: string;
-        author: string;
+        author?: string;
         editor?: string;
         pictures?: string[];
         pic1?: string;
@@ -242,7 +259,7 @@ export async function parseIssues(XML: string): Promise<nationIssue[]> {
         title: String(issue.TITLE),
         text: String(issue.TEXT),
         author: String(issue.AUTHOR),
-        // editor: String(issue.EDITOR),
+        editor: String(issue.EDITOR),
         // pictures: [issue.PIC1, issue.PIC2].filter(Boolean),
         pic1: issue.PIC1,
         pic2: issue.PIC2,
@@ -267,7 +284,6 @@ export interface issueRes {
     reclassifications?: string[];
     new_policies?: string[];
     removed_policies?: string[];
-    // options: Array<{id: String, text: string}>
 }
 
 async function answerIssue(issueId: string, chosenOptionId: number) {
@@ -295,11 +311,7 @@ async function answerIssue(issueId: string, chosenOptionId: number) {
         return
     }
 
-    const parsed = rawResponse.map((item: any)=>({
-        desc: String(item.desc),
-
-    }))
-
+    console.log(rawResponse);
     const answerBody: issueRes = { ok: rawResponse.OK, desc: String(rawResponse.DESC), rankings: XMLtoArray(rawResponse.RANKINGS?.RANK).map((rank: any) =>{
         const isPositive = Number(rank.CHANGE) >= 0 ? "+": "";
         return `Stat #${rank["@id"]}: ${rank.SCORE} ${rank.CHANGE} / ${rank.PCHANGE}`
@@ -513,13 +525,19 @@ async function convertUploadSvg(imageLink: string, fileName: string /*channel: s
     // return permalink;
     return image_id;
 }
+type reaction = {name: string, count: number};
 
-async function tallyVotes(channel:string, timestamp: string){
-    const reactions = readReactions(channel, timestamp);
-    const entries = Object.entries(reactions)
+async function tallyVotes(channel:string, timestamp: string, reactionsArray?: Object[]): Promise<reaction>{
+    const reactions: reaction[] = await readReactions(channel, timestamp) as reaction[];
+    // const entries = Object.entries(reactions)
+    if (!reactions) { throw new Error(`No reactions found`);};
 
-    // const ranked = entries.map();
-
+    const ranked = reactions.sort((a, b) => a.count - b.count);
+    const winner = ranked[0];
+    console.log(`Winning option: ${winner}, ${ranked}`);
+    if (!winner || !ranked) { throw new Error}
+    // return ranked;
+    return winner;
 }
 async function reactToMessage(channel: string, emojiName: string, timestamp: string) {
     const response = await app.client.reactions.add({
@@ -543,6 +561,8 @@ async function readReactions(channel: string, timestamp: string) {
         console.log(reaction.name, reaction.count);
         reactionList.push({name: reaction.name, count: reaction.count});
     }
+    console.log(reactionList);
+    return reactionList;
 }
 
 async function isUserInGroup(userId:string, userGroup?: string, client?: webApi.WebClient): Promise<Boolean> {
