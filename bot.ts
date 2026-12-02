@@ -56,16 +56,17 @@ interface nationStates{
 // ? fixed, marks as optional 
 }
 
-async function getNation(requestedNation: string): Promise<nationStates| null> { // dodgy comment
+async function getNation(requestedNation: string): Promise<nationStates> { // dodgy comment
     try {
-        const response = await fetch(`https://www.nationstates.net/cgi-bin/api.cgi?nation=${nation}`);
-        const body= response.text()
+        const response = await fetch(`https://www.nationstates.net/cgi-bin/api.cgi?nation=${requestedNation}`);
+        const body = response.text()
         // console.log(await body);
         const parsed: nationStates = parse(await body) as unknown as nationStates;
         return parsed;
     } catch (error) { 
         console.log("error fetching nation:", error);
-        return null as unknown as nationStates;
+        // return {NATION: {NAME: requestedNation}};
+        throw new Error(`ERROR NATION NAME IS NULL OR ERROR: ${error}`);
     }
     // console.log(await response.text());
 }
@@ -76,17 +77,31 @@ app.command("/nationstates", async ({ command, ack, respond }) => {
     // Strip the surrounding quotes
     const args = rawArgs.map(arg => arg.replace(/^["']|["']$/g, '')); // regex from googlai to add options since slack doesnt do this natively it seems 🥀
     const requestedNation = args[0] || nation;
+    console.log(`Req Nat: ${requestedNation}`);
 
-    // const payload = await getNation(`placeholder`) ?? {NATION: {NAME: "null"}};
-    const payload = await getNation(requestedNation) ?? {NATION: {NAME: "null"}};
+    let payload: nationStates;
+    try{
+    /*const*/ payload/*:nationStates*/ = await getNation(requestedNation); // ?? {NATION: {NAME: requestedNation}};
+    } catch(error){
+        respond({text: `Error looking up nation ${requestedNation}, are you sure it exists?`});
+        throw new Error(`Error looking up nation ${requestedNation}: ${error}`);
+    }
+    console.log(`payload:`, payload);
+    // if ( payload === undefined) {throw new Error(`ERROR NATION PAYLOAD IS NULL OR UNDEFINED`)};
+    // let flagImage: string;
     const flagImage = await convertUploadSvg(payload.NATION.FLAG!, `Flag of ${payload.NATION.FLAG}`);
-    if (!flagImage){ console.log(`Missing flag image`); return; }
+    // if (payload.NATION.FLAG?.endsWith(".svg")) { await convertUploadSvg(payload.NATION.FLAG!, `Flag of ${payload.NATION.FLAG}`); } else {  flagImage = payload?.NATION?.FLAG ?? "" }
+    // if (flagImage === "notSVG") { console.log('uhhx'); };
+
+    if (!flagImage){ throw new Error(`Missing flag image`); }
     // const name = payload.NATION.NAME;
-    await respond(
+    try{
+    const responseAttempt = await respond(
         {   text: String(payload.NATION.NAME),
             unfurl_media: true,
             blocks: [ 
-            { "type": 'markdown',
+            // { "type": 'markdown',
+            { type: 'markdown',
             text: `# __${String(payload.NATION.NAME)}__\n
 *Type*: ${JSON.stringify(payload.NATION.TYPE)} 
 *Category*: ${JSON.stringify(payload.NATION.CATEGORY)}
@@ -101,9 +116,8 @@ app.command("/nationstates", async ({ command, ack, respond }) => {
 `},
         // {"type": "image", "title": { "type": "plain_text", "text": `Flag of ${String(payload.NATION.NAME)}`}, "image_url": String(payload.NATION.FLAG), "alt_text": `Flag of ${String(payload.NATION.NAME)}` },
         {type: "image", title: {type: "plain_text", text: String(payload.NATION.NAME)}, alt_text: String(payload.NATION.FLAG), slack_file: {id: flagImage,},},
-    ]
-        }
-    )
+    ],},
+    );console.log(`Respond response:`, responseAttempt);} catch (error) {await console.error(`Error:`, error); await respond({text: `error: ${error}`} )}
     }catch (error) {console.error(error);}
 });
 
@@ -148,7 +162,7 @@ app.command("/national-issues", async ({command, ack, respond,logger}) => {
                 {
                     type: "markdown", // note to self plain_text doesnt exist
                     // text: issueItem.text,
-                    text: `# Issue #${issueItem.id}\n${issueItem.text}`,
+                    text: `# Issue #${issueItem.id} - ${issueItem.title}\n${issueItem.text}`,
                 },
                 // {                    type: 'actions',                    block_id: issueItem.id,                    elements: elements,                },
                 {
@@ -201,14 +215,27 @@ app.command("/national-issues", async ({command, ack, respond,logger}) => {
             for (const option of issueItem.options) {await reactToMessage(command.channel_id, numberWords[Number(option.id)], issueMessage.ts!);};
             // await issueItem.options.forEach(option => {reactToMessage(command.channel_id, numberWords[Number(option.id)], issueMessage.ts!);});
 
-            await sleep(0.25);
+            await sleep(3);
             // const reactions = await readReactions(command.channel_id, issueMessage.ts!);
             const ranked = await tallyVotes(command.channel_id, issueMessage.ts!); // readReactions is alr called here
-            
+            // await app.client.chat.update({ channel: command.channel_id, ts: issueMessage.ts!, text: ``});
+
             const answerResponse = await answerIssue(issueItem.id, numberWords.indexOf(ranked.name));
-            let answerBlocks: KnownBlock[] = [];
+            console.log(`Chosen option: ${numberWords.indexOf(ranked.name)}`)
+
+            let answerBlocks: KnownBlock[] = [
+                {
+                    type: "markdown",
+                    text: `# Issue #${issueItem.id} ${issueItem.title} - Chosen Option ${numberWords.indexOf(ranked.name)}
+> ${String(answerResponse?.headlines?.join("\n> "))}
+${String(answerResponse?.desc)}                    
+${String(answerResponse?.rankings?.join("\n"))}
+`
+                }
+            ];
             // await sendMessage(command.channel_id, `${answerResponse?.desc}`, [], answerBlocks);
-            await app.client.chat.postMessage({ channel:command.channel_id, text:`${answerResponse?.desc}`, blocks: answerBlocks, thread_ts: issueMessage.ts!, reply_broadcast: true, });
+            // await app.client.chat.postMessage({ channel:command.channel_id, text:`${JSON.stringify(answerResponse?.desc)}`, blocks: answerBlocks, thread_ts: issueMessage.ts!, reply_broadcast: true, });
+            await app.client.chat.postMessage({ channel:command.channel_id, text:`${String(answerResponse?.desc)}`, blocks: answerBlocks, thread_ts: issueMessage.ts!, reply_broadcast: true, });
             
         }
         // yea how I gonna do multiple at once and wait each one. if I want one by one this will help but might make voting impossible
@@ -282,16 +309,17 @@ export interface issueRes {
     rankings?: string[];
     unlocks?: string[];
     reclassifications?: string[];
-    new_policies?: string[];
+    new_policies?: string[]; 
     removed_policies?: string[];
+    headlines?: string[];
 }
 
 async function answerIssue(issueId: string, chosenOptionId: number) {
-    // const body = new URLSearchParams();
+    // const body = new URLSearchParams({nation: nation, c: "issue", issue: issueId, option: String(chosenOptionId)});
     const request = await fetch(
-        // `https://www.nationstates.net/cgi-bin/api.cgi?nation=${nation}&q=issue&id${issueId}`,    {
         `https://www.nationstates.net/cgi-bin/api.cgi?nation=${nation}&c=issue&issue=${issueId}&option=${chosenOptionId}`,    {
-            method: "POST",
+            // method: "POST", // needs own urlsearchparams or sum
+            method: "GET",
             headers: {
                 "Authorisation": userAgent,
                 "X-Password": password
@@ -300,11 +328,12 @@ async function answerIssue(issueId: string, chosenOptionId: number) {
     });
     console.log(request);
     const xmlText = await request.text();
+    if (!request.ok) { throw new Error(`ERROR: ${request.status} ${request.statusText}`);}
     // return parse(xmlText);
     const raw : any = parse(xmlText) as unknown;
     // const rawResponse = await XMLtoArray(raw?.NATION?.ISSUE);
     // const rawIssues = await XMLtoArray(raw?.NATION?.ISSUES?.ISSUE)
-    const rawResponse = raw?.NATION ?? raw?.NATION?.ISSUE;
+    const rawResponse = raw.NATION.ISSUE ?? raw.NATION;
 
     if (!rawResponse|| rawResponse.ERROR) {
         console.log("an error occured, response is null")
@@ -319,7 +348,9 @@ async function answerIssue(issueId: string, chosenOptionId: number) {
         unlocks: XMLtoArray(rawResponse.UNLOCKS?.BANNER).map((b:any) => `Unlocked ${b}`), // a 'community verified schema not fully documented in the api docs`
         new_policies: XMLtoArray(rawResponse.NEW_POLICIES?.POLICY).map((p: any) => `New Policy - ${p.NAME}: ${p.DESC}`),
         removed_policies: XMLtoArray(rawResponse.REMOVED_POLICIES?.POLICY).map((p: any) => `Removed Policy - ${p.NAME}`),
+        headlines: XMLtoArray(rawResponse.HEADLINES?.HEADLINE).map((h: any) => String(h)),
     };
+    console.log(answerBody);
     return answerBody
 }
 
@@ -345,13 +376,15 @@ async function postIssues(channel:string, issues: nationIssue[], issue?: nationI
     // const rawIssues : any = await fetchIssues();
     // const parsedIssues = await parseIssues(rawIssues);
 
-    for (const issue of issues) {
-        issue.text
+    if (!issue) throw new Error(`No issue exists in postissues`);
+
+    for (const issueItem of issues) {
+        issueItem.text
     }
 
     app.client.chat.postMessage({
         channel: channel,
-        text: issues[0].text,
+        text: issue.text,
         blocks: [
             
         ]
@@ -398,6 +431,7 @@ async function fetchNotifications() { //unread rn
     // console.log(notificationResponse);
     console.log(body);
     console.log(notificationResponse.headers.get("X-Autologin"));
+    autologin = notificationResponse.headers.get("X-Autologin");
     return body;
 }
 // curl -H "X-Password: hunter2" -A "UserAgent Example" "https://www.nationstates.net/cgi-bin/api.cgi?nation=testlandia&q=unread"
@@ -446,13 +480,19 @@ async function login() {
 
 // indev, unstable, subject to unwarned change
 async function writeDispatch() {
+    const body = new URLSearchParams({
+        c:"dispatch", dispatch: "edit", title: "test", text: "text", category: `1`, subcategory: `1`, dispatchid: `123`, 
+    })
+    
     const response = await fetch(`https://nationstates.net/cgi-bin/api.cgi?nation=${nation}&`, {
         method: "POST",
         headers: {
             "User-Agent": userAgent,
             
-        }
+        },
+        body,
     })
+    console.log(response);
 }
 
 Deno.cron("Fetch Daily Issues", "0 0 * * *", async () => {
@@ -484,6 +524,8 @@ async function sendMessage(
 
 // Uploads given external image to slack or finds if one already exists in slack. Always returns Slack file id
 async function convertUploadSvg(imageLink: string, fileName: string /*channel: string,*/){/*:Promise<string>{*/
+    // if (!imageLink.endsWith(".svg")) { console.log(`Image ${imageLink} is not an svg.`); return "notSVG";}
+    
     const res = await fetch(imageLink);
     if (!res.ok) throw new Error(`HTTP error ${res.status}`);
     // const svgString = await res.text();
@@ -493,18 +535,18 @@ async function convertUploadSvg(imageLink: string, fileName: string /*channel: s
     const imgBuffer = await sharp(svgBuffer, {density: 200 }).resize(750).png(/*{quality: 90}*/).toBuffer();
 
     // hashing, uploading the hash name every uniquue byte?
-    const hash = Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256", svgBuffer)));
+    const hash = await Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256", svgBuffer)));
 
     const existing = await app.client.files.list({
-        user: "botUser",
+        user: botUserID,
         types: "images",
         count: 50,
     });
-    const match = existing.files?.find((f)=> f.title === `${String(hash)}`);
+    const match = await existing.files?.find((f)=> f.title === `${String(hash)}`); // did await here solve the /nationstates crash? //
     if (match?.id) 
         return match?.id;
 
-    console.log("Uploading bytes:", imgBuffer.length); // MUST be > 0 (e.g., 5000+)
+    await console.log("Uploading bytes:", imgBuffer.length); // MUST be > 0 (e.g., 5000+)
     if (imgBuffer.length === 0) {
         throw new Error("Sharp produced a 0-byte image!");
     }
@@ -532,9 +574,9 @@ async function tallyVotes(channel:string, timestamp: string, reactionsArray?: Ob
     // const entries = Object.entries(reactions)
     if (!reactions) { throw new Error(`No reactions found`);};
 
-    const ranked = reactions.sort((a, b) => a.count - b.count);
+    const ranked = reactions.sort((a, b) => b.count - a.count);
     const winner = ranked[0];
-    console.log(`Winning option: ${winner}, ${ranked}`);
+    console.log(`Winning option: ${JSON.stringify(winner)}, ${JSON.stringify(ranked)}`);
     if (!winner || !ranked) { throw new Error}
     // return ranked;
     return winner;
