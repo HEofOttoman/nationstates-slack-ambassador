@@ -68,7 +68,6 @@ async function getNation(requestedNation: string): Promise<nationStates> { // do
         // return {NATION: {NAME: requestedNation}};
         throw new Error(`ERROR NATION NAME IS NULL OR ERROR: ${error}`);
     }
-    // console.log(await response.text());
 }
 
 app.command("/nationstates", async ({ command, ack, respond }) => {
@@ -88,19 +87,23 @@ app.command("/nationstates", async ({ command, ack, respond }) => {
     }
     console.log(`payload:`, payload);
     // if ( payload === undefined) {throw new Error(`ERROR NATION PAYLOAD IS NULL OR UNDEFINED`)};
-    // let flagImage: string;
-    const flagImage = await convertUploadSvg(payload.NATION.FLAG!, `Flag of ${payload.NATION.FLAG}`);
+    const flagUrl = payload.NATION.FLAG!;
+    console.log(`Flag URL:`, flagUrl);
+        // {type: "image", title: {type: "plain_text", text: String(payload.NATION.NAME)}, alt_text: String(payload.NATION.FLAG), slack_file: {id: flagImage,},},
+
+    const imageBlock : KnownBlock = flagUrl.endsWith(".svg") ? { type: "image", title: {type: "plain_text", text: String(payload.NATION.FLAG)}, alt_text: `Flag of ${String(payload.NATION.NAME!)}`, slack_file: {id: await convertUploadSvg(payload.NATION.FLAG!, payload.NATION.NAME),}, }
+        :{ type: "image", title: {type: "plain_text", text: String(payload.NATION.FLAG)}, alt_text: `Flag of ${String(payload.NATION.FLAG)}`, image_url: payload.NATION.FLAG!    };
+    // const flagImage = await convertUploadSvg(payload.NATION.FLAG!, `Flag of ${payload.NATION.FLAG}`);
     // if (payload.NATION.FLAG?.endsWith(".svg")) { await convertUploadSvg(payload.NATION.FLAG!, `Flag of ${payload.NATION.FLAG}`); } else {  flagImage = payload?.NATION?.FLAG ?? "" }
     // if (flagImage === "notSVG") { console.log('uhhx'); };
 
-    if (!flagImage){ throw new Error(`Missing flag image`); }
+    // if (!flagImage){ throw new Error(`Missing flag image`); }
     // const name = payload.NATION.NAME;
     try{
     const responseAttempt = await respond(
         {   text: String(payload.NATION.NAME),
             unfurl_media: true,
-            blocks: [ 
-            // { "type": 'markdown',
+            blocks: [
             { type: 'markdown',
             text: `# __${String(payload.NATION.NAME)}__\n
 *Type*: ${JSON.stringify(payload.NATION.TYPE)} 
@@ -114,8 +117,9 @@ app.command("/nationstates", async ({ command, ack, respond }) => {
 *Currency*: ${JSON.stringify(payload.NATION.CURRENCY)}
 *Flag*: ${String(payload.NATION.FLAG)}
 `},
-        // {"type": "image", "title": { "type": "plain_text", "text": `Flag of ${String(payload.NATION.NAME)}`}, "image_url": String(payload.NATION.FLAG), "alt_text": `Flag of ${String(payload.NATION.NAME)}` },
-        {type: "image", title: {type: "plain_text", text: String(payload.NATION.NAME)}, alt_text: String(payload.NATION.FLAG), slack_file: {id: flagImage,},},
+        imageBlock,
+        // {type: "image", title: { type: "plain_text", text: `Flag of ${String(payload.NATION.NAME)}`}, image_url: String(payload.NATION.FLAG), alt_text: `Flag of ${String(payload.NATION.NAME)}` },
+        // {type: "image", title: {type: "plain_text", text: String(payload.NATION.NAME)}, alt_text: String(payload.NATION.FLAG), slack_file: {id: flagImage,},},
     ],},
     );console.log(`Respond response:`, responseAttempt);} catch (error) {await console.error(`Error:`, error); await respond({text: `error: ${error}`} )}
     }catch (error) {console.error(error);}
@@ -503,6 +507,18 @@ Deno.cron("Fetch Daily Issues", "0 0 * * *", async () => {
     await postIssues(chamberChannel!, parsedIssues);
 });
 
+// const CENSUS_CACHE = JSON.parse(await Deno.readTextFile("./census_cache.json"))
+async function fetchRanks(id?: string) {
+    let reqId :string;
+    // if (!id) { }
+
+    // https://www.nationstates.net/cgi-bin/api.cgi?nation=democratic_republic_of_hack_club&q=census;scale=all;mode=score+rank+rrank+prank+prrank
+    // `https://www.nationstates.net/cgi-bin/api.cgi?q=censusname+censusdesc+censusscale;scale=${id}`;
+    const res = await fetch(`https://www.nationstates.net/cgi-bin/api.cgi?q=censusname&scale=${id}`,{
+        method: "GET",  headers: { Authorisation: userAgent }
+    }); const xmlText = await res.text(); const parsed: any = parse(xmlText); const scales = XMLtoArray(parsed?.NATION?.SCALES?.SCALE); for (const scale of scales) {};
+}
+
 (async () => {
     await app.start();
     console.log("At your service!")
@@ -523,7 +539,7 @@ async function sendMessage(
 };
 
 // Uploads given external image to slack or finds if one already exists in slack. Always returns Slack file id
-async function convertUploadSvg(imageLink: string, fileName: string /*channel: string,*/){/*:Promise<string>{*/
+async function convertUploadSvg(imageLink: string, fileName: string /*channel: string,*/):Promise<string>{
     // if (!imageLink.endsWith(".svg")) { console.log(`Image ${imageLink} is not an svg.`); return "notSVG";}
     
     const res = await fetch(imageLink);
@@ -561,9 +577,10 @@ async function convertUploadSvg(imageLink: string, fileName: string /*channel: s
     });
     console.log(uploadRes);
     // const permalink = (uploadRes.files[0].files[0] as {permalink?: string} | undefined)?.permalink; // dodgy google workaround for `Error: Property 'permalink' does not exist on type 'FilesCompleteUploadExternalResponse'.`
-    const permalink = await uploadRes.files[0].files![0].permalink; // okay its double nested and its just possibly null
+    // const permalink = await uploadRes.files[0].files![0].permalink; // okay its double nested and its just possibly null
     const image_id = await uploadRes.files[0].files![0].id;
 
+    if (!image_id) throw new Error("Image ID is null or undef somehow");
     // return permalink;
     return image_id;
 }
