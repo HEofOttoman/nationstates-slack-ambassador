@@ -14,6 +14,7 @@ const userAgent = `${nation}, ${process.env.USER_AGENT}`;
 const chamberChannel = process.env.NOTIFICATION_CHANNEL;
 const legislationUsergroup = process.env.USERGROUP; // people who can vote
 const slackCanvas = process.env.SLACK_CANVAS_ID;
+const webhookUrl = process.env.WEBHOOK;
 // import { Database } from "jsr:@db/sqlite";
 
 let isLoggedIn = false;
@@ -90,14 +91,15 @@ app.command("/nationstates", async ({ command, ack, respond }) => {
     const flagUrl = payload.NATION.FLAG!;
     console.log(`Flag URL:`, flagUrl);
         // {type: "image", title: {type: "plain_text", text: String(payload.NATION.NAME)}, alt_text: String(payload.NATION.FLAG), slack_file: {id: flagImage,},},
+        // {type: "image", title: { type: "plain_text", text: `Flag of ${String(payload.NATION.NAME)}`}, image_url: String(payload.NATION.FLAG), alt_text: `Flag of ${String(payload.NATION.NAME)}` },
+        // {type: "image", title: {type: "plain_text", text: String(payload.NATION.NAME)}, alt_text: String(payload.NATION.FLAG), slack_file: {id: flagImage,},},
 
-    const imageBlock : KnownBlock = flagUrl.endsWith(".svg") ? { type: "image", title: {type: "plain_text", text: String(payload.NATION.FLAG)}, alt_text: `Flag of ${String(payload.NATION.NAME!)}`, slack_file: {id: await convertUploadSvg(payload.NATION.FLAG!, payload.NATION.NAME),}, }
-        :{ type: "image", title: {type: "plain_text", text: String(payload.NATION.FLAG)}, alt_text: `Flag of ${String(payload.NATION.FLAG)}`, image_url: payload.NATION.FLAG!    };
+    const imageBlock : KnownBlock = flagUrl.endsWith(".svg") ? { type: "image", title: {type: "plain_text", text: String(payload.NATION.NAME)}, alt_text: `Flag of ${String(payload.NATION.NAME!)}`, slack_file: {id: await convertUploadSvg(payload.NATION.FLAG!, payload.NATION.NAME),}, }
+        :{ type: "image", title: {type: "plain_text", text: String(payload.NATION.FLAG)}, alt_text: `Flag of ${String(payload.NATION.NAME)}`, image_url: payload.NATION.FLAG!    };
     // const flagImage = await convertUploadSvg(payload.NATION.FLAG!, `Flag of ${payload.NATION.FLAG}`);
     // if (payload.NATION.FLAG?.endsWith(".svg")) { await convertUploadSvg(payload.NATION.FLAG!, `Flag of ${payload.NATION.FLAG}`); } else {  flagImage = payload?.NATION?.FLAG ?? "" }
     // if (flagImage === "notSVG") { console.log('uhhx'); };
 
-    // if (!flagImage){ throw new Error(`Missing flag image`); }
     // const name = payload.NATION.NAME;
     try{
     const responseAttempt = await respond(
@@ -118,8 +120,6 @@ app.command("/nationstates", async ({ command, ack, respond }) => {
 *Flag*: ${String(payload.NATION.FLAG)}
 `},
         imageBlock,
-        // {type: "image", title: { type: "plain_text", text: `Flag of ${String(payload.NATION.NAME)}`}, image_url: String(payload.NATION.FLAG), alt_text: `Flag of ${String(payload.NATION.NAME)}` },
-        // {type: "image", title: {type: "plain_text", text: String(payload.NATION.NAME)}, alt_text: String(payload.NATION.FLAG), slack_file: {id: flagImage,},},
     ],},
     );console.log(`Respond response:`, responseAttempt);} catch (error) {await console.error(`Error:`, error); await respond({text: `error: ${error}`} )}
     }catch (error) {console.error(error);}
@@ -140,7 +140,7 @@ app.command("/national-issues", async ({command, ack, respond,logger}) => {
         if (command.channel_id != chamberChannel) { await respond({text: `You can only use this command in <#${chamberChannel}>!`}); logger.error(`Command used by ${command.user_id} outside of channel`); return;}
 
         const rawIssues :any = await fetchIssues();
-        // respond({text: issues})
+        // respond({text: issues});
         const issues = await parseIssues(rawIssues); // ah ofc I have to parse it first
         let issueMessages = [];
 
@@ -279,7 +279,7 @@ interface nationIssue {
         options: Array<{id: String, text: string}>
 }
 
-const XMLtoArray = <T>(val: T | T[] | null | undefined ): T[] => !val ? [] :Array.isArray(val)? val: [val]; // something to parse xml as array idk from google
+const XMLtoArray = <T>(val: T | T[] | null | undefined ): T[] => !val ? [] :Array.isArray(val)? val: [val]; // something to parse xml as array idk from google type normaliser
 export async function parseIssues(XML: string): Promise<nationIssue[]> {
     const raw : any = parse(XML) as unknown;
     const rawIssues = await XMLtoArray(raw?.NATION?.ISSUES?.ISSUE)
@@ -500,14 +500,44 @@ async function writeDispatch() {
 }
 
 Deno.cron("Fetch Daily Issues", "0 0 * * *", async () => {
-    // await fetchDailyIssues();
     const rawIssues : any = await fetchIssues();
     const parsedIssues = await parseIssues(rawIssues);
 
     await postIssues(chamberChannel!, parsedIssues);
 });
 
-// const CENSUS_CACHE = JSON.parse(await Deno.readTextFile("./census_cache.json"))
+const CENSUS_CACHE_PATH = "./census_dictionary.json";
+// const CENSUS_CACHE = JSON.parse(await Deno.readTextFile("./census_dictionary.json"));
+let census_cache: Record<string, string> = {};
+
+try {
+    // census_cache = JSON.parse(await Deno.readTextFile(CENSUS_CACHE_PATH));
+    let censusToWrite = [];
+    for (let i = 0; i<89; i++) {
+        const res = await fetch(`https://www.nationstates.net/cgi-bin/api.cgi?q=censusname+censusscale+censusdesc&scale=${i}`,
+            {method: "GET", headers: { Authorisation: userAgent }, });
+            
+        // console.log(res);
+        const parsed : any = await parse(await res.text());
+        // const world = parsed
+        
+        let entry = {
+            [i] : {
+                "censusname": parsed.WORLD.CENSUS["#text"],
+                "censusscale": parsed.WORLD.CENSUSSCALE["#text"],
+                "censusdesc": {"ndesc": parsed.WORLD.CENSUSDESC.NDESC, "rdesc": parsed.WORLD.CENSUSDESC.RDESC }
+                }
+        }
+        console.log(entry);
+        censusToWrite.push(entry);
+    }
+    // console.log(censusToWrite);
+    // const encodedNew = new TextEncoder().encode(String(censusToWrite));
+    // Deno.writeFile( "./census_dictionary.json", encodedNew );
+} catch (error) {
+    throw new Error("something went wrong with writing to file", error!);
+}
+
 async function fetchRanks(id?: string) {
     let reqId :string;
     // if (!id) { }
@@ -550,7 +580,7 @@ async function convertUploadSvg(imageLink: string, fileName: string /*channel: s
     // const imgBuffer = await sharp(new TextEncoder().encode(svgString), {density: 300 })
     const imgBuffer = await sharp(svgBuffer, {density: 200 }).resize(750).png(/*{quality: 90}*/).toBuffer();
 
-    // hashing, uploading the hash name every uniquue byte?
+    // hashing, uploading the hash name every unique byte?
     const hash = await Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256", svgBuffer)));
 
     const existing = await app.client.files.list({
@@ -576,7 +606,6 @@ async function convertUploadSvg(imageLink: string, fileName: string /*channel: s
         title: fileName,
     });
     console.log(uploadRes);
-    // const permalink = (uploadRes.files[0].files[0] as {permalink?: string} | undefined)?.permalink; // dodgy google workaround for `Error: Property 'permalink' does not exist on type 'FilesCompleteUploadExternalResponse'.`
     // const permalink = await uploadRes.files[0].files![0].permalink; // okay its double nested and its just possibly null
     const image_id = await uploadRes.files[0].files![0].id;
 

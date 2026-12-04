@@ -1,13 +1,13 @@
 [Unit]
-Description=
-Wants=
-After=
+Description=Nationstates Slack bot
+Wants=network-online.target
+After=network-online.target
 
 [Service]
-ExecStart=
-WorkingDirectory=
-Restart=
-RestartSec=
+ExecStart=/root/.deno/bin/deno run -A /root/nationstates-slack-ambassador
+WorkingDirectory=/root/nationstates-slack-ambassador
+Restart=always
+RestartSec=5
 
 [Install]
-WantedBy=
+WantedBy=multi-user.target
