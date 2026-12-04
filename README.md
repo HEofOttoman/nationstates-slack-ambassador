@@ -28,3 +28,7 @@ This is how you'd start your own instance to manage your own nation!
 
 maybe I should use the nsNodeApi...
 
+## Credits
+- Max Barry for making such an endearing game!
+- Jolly for making dolly
+- A lot of google ai (agentic tabs)
