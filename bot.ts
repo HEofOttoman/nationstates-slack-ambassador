@@ -23,7 +23,7 @@ let loginPin: string  = '4'; // placeholder number. dodgy null type guard
 let autologin: string | null = 'default';
 let votingPeriodMin : number = 30;
 
-if ( !botToken || !chamberChannel || !legislationUsergroup ) { // Missing env safeguard
+if ( !botToken || !chamberChannel || !legislationUsergroup || !webhookUrl ) { // Missing env safeguard
   throw new Error("Missing environment variables. Check for your bot & app tokens, or the channels you configured.");
 }
 
@@ -31,6 +31,7 @@ export const app = new App({
   token: botToken,
   appToken: appToken,
   socketMode: true,
+  extendedErrorHandler: true,
 });
 
 const botUserID = (await app.client.auth.test()).user_id ?? process.env.BOT_USER_ID; // for files, env config shoudlnt be necessary at all
@@ -262,7 +263,42 @@ ${String(answerResponse?.rankings?.join("\n"))}
 })
 
 // async function asyncIssueAnswerHandle() {;}; // so multiple issues can be voted at once without blocking?
-async function issueAnswerCycle() {;}; // to put a lot of the code in the above app.command() to stop clutter
+async function issueAnswerCycle() {
+    const rawIssues :any = await fetchIssues();
+    // respond({text: issues});
+    const issues = await parseIssues(rawIssues); // ah ofc I have to parse it first
+    let issueMessages = [];
+
+    // for (const issueItem of issues) {
+    const issueItem = issues[0];
+        // if (issue.nation.id = isInDatabase) {} =
+        console.log(`Issue #${issueItem.id}: ${issueItem.title} `); 
+        // <insert blocks for each issue here>
+        
+        console.log(issueItem.id);
+    
+        let blocks: KnownBlock[] = [
+            {
+                type: "markdown",
+                text: `# Issue #${issueItem.id} - ${issueItem.title}\n${issueItem.text}`,
+            },
+            {
+                type: "image",
+                title: {type: "plain_text", text: `Banner 1: ${issueItem.pic1}`,},
+                block_id: "pic1",
+                image_url: `https://nationstates.net/images/banners/${issueItem.pic1}.jpg`, // example: b38? https://www.nationstates.net/images/banners/b38.jpg 
+                alt_text: `${issueItem.pic1}.jpg`,
+            },
+            {
+                type: "image",
+                title: {type: "plain_text", text: `Banner 2: ${issueItem.pic2}`,},
+                block_id: "pic2",
+                image_url: `https://nationstates.net/images/banners/${issueItem.pic2}.jpg`, // example: b38? https://www.nationstates.net/images/banners/b38.jpg 
+                alt_text: `${issueItem.pic2}.jpg`,
+            },
+        ];
+    
+}; // to put a lot of the code in the above app.command() to stop clutter
 
 const sleep = (mins: number) => new Promise((resolve) => setTimeout(resolve, mins * 1000 * 60)); // async delay, input in minutes
 const numberWords = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "twelve", "thirteen", "fourteen", "fifteen",];
@@ -391,17 +427,63 @@ async function postIssues(channel:string, issues: nationIssue[], issue?: nationI
 
     if (!issue) throw new Error(`No issue exists in postissues`);
 
-    for (const issueItem of issues) {
-        issueItem.text
+    // for (const issueItem of issues) {        issueItem.text    }
+    const issueItem = issue ?? issues[0];
+    let blocks : any = [
+        {
+            type: "markdown",
+            text: `# Issue #${issueItem.id} - ${issueItem.title}\n${issueItem.text}`,
+        },
+        {
+            type: "image",
+            title: {type: "plain_text", text: `Banner 1: ${issueItem.pic1}`,},
+            block_id: "pic1",
+            image_url: `https://nationstates.net/images/banners/${issueItem.pic1}.jpg`, // example: b38? https://www.nationstates.net/images/banners/b38.jpg 
+            alt_text: `${issueItem.pic1}.jpg`,
+        },
+        {
+            type: "image",
+            title: {type: "plain_text", text: `Banner 2: ${issueItem.pic2}`,},
+            block_id: "pic2",
+            image_url: `https://nationstates.net/images/banners/${issueItem.pic2}.jpg`, // example: b38? https://www.nationstates.net/images/banners/b38.jpg 
+            alt_text: `${issueItem.pic2}.jpg`,
+        },
+    ];
+    for (const opt of issueItem.options) {
+        console.log(`Option #${opt.id}: ${opt.text} `);
+        blocks.push({
+            type: "section",
+            text: {
+                type: "plain_text",
+                text: opt.text,
+            },
+            accessory: {
+                type: "button",
+                text: {type:"plain_text", text: String(opt.id)},
+                style: "primary",
+                action_id: "issue-vote",
+                value: String(opt.id), // because of issue `Error: Type 'String' is not assignable to type 'string'.  'string' is a primitive, but 'String' is a wrapper object. Prefer using 'string' when possible.
+            },
+        },)
     }
 
-    app.client.chat.postMessage({
+    const payload = {
+        text: issue.text,
+        blocks: blocks,
+    };
+
+    await fetch(webhookUrl!, {
+        method: "POST", headers: {'Content-type': 'application/json'}, 
+        body: JSON.stringify(payload),
+    });
+    /*app.client.chat.postMessage({
         channel: channel,
         text: issue.text,
         blocks: [
             
         ]
-    })
+    })*/
+    
 }
 
 app.action<BlockAction<ButtonAction>>(`answer-issue`, async ({ ack, action, say, body, client, logger}) => {
@@ -507,8 +589,8 @@ async function writeDispatch() {
     })
     console.log(response);
 }
-
-Deno.cron("Fetch Daily Issues", "0 0 * * *", async () => {
+// Runs every 5 hours 
+Deno.cron("Fetch Daily Issues", "0 */5 * * *", async () => {
     const rawIssues : any = await fetchIssues();
     const parsedIssues = await parseIssues(rawIssues);
 
@@ -521,7 +603,7 @@ let census_cache: Record<string, any> = {};
 
 try {
     census_cache = JSON.parse(await Deno.readTextFile(CENSUS_CACHE_PATH));
-    console.log("Census file available, read");
+    console.log("Census file available, read.");
 } catch {
     try{
         // census_cache = JSON.parse(await Deno.readTextFile(CENSUS_CACHE_PATH));
@@ -568,6 +650,22 @@ async function fetchRanks(id?: string) {
     console.log("At your service!")
 })();
 
+/*app.error(async ({ error, logger, context, body, }) => {
+    logger.error(error);
+    exceptionException(error);
+})*/
+async function exceptionException(exceptionerror?: string) {
+    try {
+        const body = {text: `ERROR SOMETHING REALLY BAD HAPPENED HELP CHECK UOUR LOGS: ${exceptionerror}`};
+        const res = await fetch(webhookUrl!, {
+            method: "POST",
+            body: await JSON.stringify(body),
+        });
+    } catch (error) {
+        console.error(`Yeah you cooked buddy CHECK YOUR LOGS: ${error}`);
+    }
+}
+
 // Big util function using most* optional args in https://docs.slack.dev/reference/methods/chat.postMessage/ as of 27.11.26. wow broadcast
 
 async function sendMessage(
@@ -593,7 +691,7 @@ async function convertUploadSvg(imageLink: string, fileName: string /*channel: s
     console.log(svgBuffer);
     // const imgBuffer = await sharp(new TextEncoder().encode(svgString), {density: 300 })
     const imgBuffer = await sharp(svgBuffer, {density: 200 }).resize(750).png(/*{quality: 90}*/).toBuffer();
-
+    
     // hashing, uploading the hash name every unique byte?
     const hash = await Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256", svgBuffer)));
 
