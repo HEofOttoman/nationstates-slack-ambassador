@@ -227,11 +227,14 @@ app.command("/national-issues", async ({command, ack, respond,logger}) => {
             const answerResponse = await answerIssue(issueItem.id, numberWords.indexOf(ranked.name));
             console.log(`Chosen option: ${numberWords.indexOf(ranked.name)}`)
 
+            // let statChangesBlocks = answerResponse?.rankings?.map((rank: string) =>({type: "card", text: `${rank.rankName}`})); // to make cards, 
             let answerBlocks: KnownBlock[] = [
                 {
                     type: "markdown",
                     text: `# Issue #${issueItem.id} ${issueItem.title} - Chosen Option ${numberWords.indexOf(ranked.name)}
-> ${String(answerResponse?.headlines?.join("\n> "))}
+> *${String(answerResponse?.headlines?.join("\n> "))}*
+
+
 ${String(answerResponse?.desc)}                    
 ${String(answerResponse?.rankings?.join("\n"))}
 `
@@ -347,12 +350,18 @@ async function answerIssue(issueId: string, chosenOptionId: number) {
     console.log(rawResponse);
     const answerBody: issueRes = { ok: rawResponse.OK, desc: String(rawResponse.DESC), rankings: XMLtoArray(rawResponse.RANKINGS?.RANK).map((rank: any) =>{
         const isPositive = Number(rank.CHANGE) >= 0 ? "+": "";
-        return `Stat #${rank["@id"]}: ${rank.SCORE} ${rank.CHANGE} / ${rank.PCHANGE}`
+        const rankName = census_cache[rank["@id"]].censusname;
+        const rankScale = census_cache[rank["@id"]].censusscale;
+        const rankDesc = census_cache[rank["@id"]].censusdesc.ndesc;
+        /*const rankInfoObject = {rankName: rankName, rankScale: rankScale, rankDesc: rankDesc, changes: `Score: ${rank.SCORE}, change: ${rank.CHANGE}, pchange: ${rank.PCHANGE}`};
+        return rankInfoObject*/
+        // return `Stat #${rank["@id"]}: ${rank.SCORE} ${rank.CHANGE} / ${rank.PCHANGE}`
+        return `*Stat ${rankName}*: ${rankDesc} \n Measured with ${rankScale} \n *Score*: ${rank.SCORE} ${isPositive}${rank.CHANGE} / ${rank.PCHANGE} (Change/PChange)`
         }),
         unlocks: XMLtoArray(rawResponse.UNLOCKS?.BANNER).map((b:any) => `Unlocked ${b}`), // a 'community verified schema not fully documented in the api docs`
         new_policies: XMLtoArray(rawResponse.NEW_POLICIES?.POLICY).map((p: any) => `New Policy - ${p.NAME}: ${p.DESC}`),
         removed_policies: XMLtoArray(rawResponse.REMOVED_POLICIES?.POLICY).map((p: any) => `Removed Policy - ${p.NAME}`),
-        headlines: XMLtoArray(rawResponse.HEADLINES?.HEADLINE).map((h: any) => String(h)),
+        headlines: XMLtoArray(rawResponse.HEADLINES?.HEADLINE).map((h: any) => `"${h}"`),
     };
     console.log(answerBody);
     return answerBody
@@ -508,12 +517,16 @@ Deno.cron("Fetch Daily Issues", "0 0 * * *", async () => {
 
 const CENSUS_CACHE_PATH = "./census_dictionary.json";
 // const CENSUS_CACHE = JSON.parse(await Deno.readTextFile("./census_dictionary.json"));
-let census_cache: Record<string, string> = {};
+let census_cache: Record<string, any> = {};
 
 try {
-    // census_cache = JSON.parse(await Deno.readTextFile(CENSUS_CACHE_PATH));
-    let censusToWrite = [];
-    for (let i = 0; i<89; i++) {
+    census_cache = JSON.parse(await Deno.readTextFile(CENSUS_CACHE_PATH));
+    console.log("Census file available, read");
+} catch {
+    try{
+        // census_cache = JSON.parse(await Deno.readTextFile(CENSUS_CACHE_PATH));
+    // let censusToWrite = [];
+    for (let i = 0; i<90; i++) {
         const res = await fetch(`https://www.nationstates.net/cgi-bin/api.cgi?q=censusname+censusscale+censusdesc&scale=${i}`,
             {method: "GET", headers: { Authorisation: userAgent }, });
             
@@ -522,21 +535,22 @@ try {
         // const world = parsed
         
         let entry = {
-            [i] : {
-                "censusname": parsed.WORLD.CENSUS["#text"],
-                "censusscale": parsed.WORLD.CENSUSSCALE["#text"],
-                "censusdesc": {"ndesc": parsed.WORLD.CENSUSDESC.NDESC, "rdesc": parsed.WORLD.CENSUSDESC.RDESC }
-                }
+            "censusname": parsed.WORLD.CENSUS["#text"],
+            "censusscale": parsed.WORLD.CENSUSSCALE["#text"],
+            "censusdesc": {"ndesc": parsed.WORLD.CENSUSDESC.NDESC, "rdesc": parsed.WORLD.CENSUSDESC.RDESC }
         }
         console.log(entry);
-        censusToWrite.push(entry);
+        // censusToWrite.push(entry);
+        census_cache[String(i)] = entry;
+        await sleep(0.01); // 30/50 = 0.01 ratelimit
     }
-    // console.log(censusToWrite);
     // const encodedNew = new TextEncoder().encode(String(censusToWrite));
     // Deno.writeFile( "./census_dictionary.json", encodedNew );
-} catch (error) {
-    throw new Error("something went wrong with writing to file", error!);
-}
+    await Deno.writeTextFile( CENSUS_CACHE_PATH, JSON.stringify(census_cache, null, 2) );
+    }
+catch (error) {
+    throw new Error("something went wrong with writing to the cache file", error!);
+}}
 
 async function fetchRanks(id?: string) {
     let reqId :string;

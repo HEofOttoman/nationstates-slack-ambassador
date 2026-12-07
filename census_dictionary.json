@@ -1,0 +1,722 @@
+{
+  "0": {
+    "censusname": "Most Extensive Civil Rights",
+    "censusscale": "Martin Luther King, Jr. Units",
+    "censusdesc": {
+      "ndesc": "The citizens of nations ranked highly enjoy a great amount of civil rights, or freedoms to go about their personal business without interference or regulation from government.",
+      "rdesc": "The citizens of regions ranked highly enjoy a great amount of civil rights, or freedoms to go about their personal business without interference or regulation from government."
+    }
+  },
+  "1": {
+    "censusname": "Most Efficient Economies",
+    "censusscale": "Krugman-Greenspan Business Outlook Index",
+    "censusdesc": {
+      "ndesc": "Nations ranked highly are the most ruthlessly efficient at translating raw resources, including people, into economic output.",
+      "rdesc": "Regions ranked highly are the most ruthlessly efficient at translating raw resources, including people, into economic output."
+    }
+  },
+  "2": {
+    "censusname": "Most Politically Free",
+    "censusscale": "Diebold Election Inking Scale",
+    "censusdesc": {
+      "ndesc": "These nations allow citizens the greatest amount of freedom to select their own government.",
+      "rdesc": "These regions allow citizens the greatest amount of freedom to select their own government."
+    }
+  },
+  "3": {
+    "censusname": "Largest Populations",
+    "censusscale": "capita",
+    "censusdesc": {
+      "ndesc": "The following nations have the greatest number of citizens.",
+      "rdesc": "The following regions have the most citizens per nation."
+    }
+  },
+  "4": {
+    "censusname": "Greatest Rich-Poor Divides",
+    "censusscale": "Rich To Poor Income Ratio",
+    "censusdesc": {
+      "ndesc": "Nations ranked highly have large gaps between the incomes of rich and poor citizens. Nations low on the list have high levels of income equality.",
+      "rdesc": "Regions ranked highly have large gaps between the incomes of rich and poor citizens. Regions low on the list have high levels of income equality."
+    }
+  },
+  "5": {
+    "censusname": "Highest Unexpected Death Rate",
+    "censusscale": "Bus Surprisal Index",
+    "censusdesc": {
+      "ndesc": "The World Census paid their respects at cemeteries in order to determine how likely citizens were to die each year from unnatural causes, such as crime, preventable illness, accident, and government encouragement.",
+      "rdesc": "The World Census paid their respects at cemeteries in order to determine how likely citizens were to die each year from unnatural causes, such as crime, preventable illness, accident, and government encouragement."
+    }
+  },
+  "6": {
+    "censusname": "Most Compassionate Citizens",
+    "censusscale": "Kitten Softness Rating",
+    "censusdesc": {
+      "ndesc": "Exhaustive World Census tests involving kittens revealed the following nations to be the most compassionate.",
+      "rdesc": "Exhaustive World Census tests involving kittens revealed the following regions to be the most compassionate."
+    }
+  },
+  "7": {
+    "censusname": "Most Eco-Friendly Governments",
+    "censusscale": "Dolphin Recycling Awareness Index",
+    "censusdesc": {
+      "ndesc": "The following governments spend the greatest amounts on environmental issues. This may not always be reflected in the quality of that nation's environment.",
+      "rdesc": "The following governments spend the greatest amounts on environmental issues. This may not always be reflected in the quality of that region's environment."
+    }
+  },
+  "8": {
+    "censusname": "Most Conservative",
+    "censusscale": "Bush-Santorum Dawning Terror Index",
+    "censusdesc": {
+      "ndesc": "Citizens in nations ranked highly tend to have greater restrictions placed on what they may do in their personal lives, whether via community values or government-imposed law.",
+      "rdesc": "Citizens in regions ranked highly tend to have greater restrictions placed on what they may do in their personal lives, whether via community values or government-imposed law."
+    }
+  },
+  "9": {
+    "censusname": "Nudest",
+    "censusscale": "cheeks per square mile",
+    "censusdesc": {
+      "ndesc": "After exhaustive surveys, the World Census calculated which nations have the greatest acreages of flesh on public display.",
+      "rdesc": "After exhaustive surveys, the World Census calculated which regions have the greatest acreages of flesh on public display."
+    }
+  },
+  "10": {
+    "censusname": "Largest Automobile Manufacturing Sector",
+    "censusscale": "Henry Ford Productivity Index",
+    "censusdesc": {
+      "ndesc": "World Census analysts extensively tested concept muscle cars in empty parking lots in order to estimate which nations have the largest auto industries.",
+      "rdesc": "World Census analysts extensively tested concept muscle cars in empty parking lots in order to estimate which regions have the largest auto industries."
+    }
+  },
+  "11": {
+    "censusname": "Largest Cheese Export Sector",
+    "censusscale": "Mozzarella Productivity Index",
+    "censusdesc": {
+      "ndesc": "Qualified World Census Cheese Masters nibbled their way across the globe to determine which nations have the most developed cheese exports.",
+      "rdesc": "Qualified World Census Cheese Masters nibbled their way across the globe to determine which regions have the most developed cheese exports."
+    }
+  },
+  "12": {
+    "censusname": "Largest Basket Weaving Sector",
+    "censusscale": "Hickory Productivity Index",
+    "censusdesc": {
+      "ndesc": "World Census agents infiltrated a variety of out-of-the-way towns and festivals in order to determine which nations have the most developed Basket Weaving industries.",
+      "rdesc": "World Census agents infiltrated a variety of out-of-the-way towns and festivals in order to determine which regions have the most developed Basket Weaving industries."
+    }
+  },
+  "13": {
+    "censusname": "Largest Information Technology Sector",
+    "censusscale": "Fann-Boi Productivity Index",
+    "censusdesc": {
+      "ndesc": "World Census staff compiled lists over Smart Phone related traffic accidents to determine which nations have the largest Information Technology industries.",
+      "rdesc": "World Census staff compiled lists over Smart Phone related traffic accidents to determine which regions have the largest Information Technology industries."
+    }
+  },
+  "14": {
+    "censusname": "Largest Pizza Delivery Sector",
+    "censusscale": "Pepperoni Propulsion Productivity Index",
+    "censusdesc": {
+      "ndesc": "World Census staff spent many nights answering the front door in order to measure which nations have the biggest Pizza Delivery industries.",
+      "rdesc": "World Census staff spent many nights answering the front door in order to measure which regions have the biggest Pizza Delivery industries."
+    }
+  },
+  "15": {
+    "censusname": "Largest Trout Fishing Sector",
+    "censusscale": "Nemo Depletion Efficiency Index",
+    "censusdesc": {
+      "ndesc": "The World Census conducted frenzied haggling with fishmongers in order to determine which nations have the largest fishing industries.",
+      "rdesc": "The World Census conducted frenzied haggling with fishmongers in order to determine which regions have the largest fishing industries."
+    }
+  },
+  "16": {
+    "censusname": "Largest Arms Manufacturing Sector",
+    "censusscale": "Charon Conveyancy Index",
+    "censusdesc": {
+      "ndesc": "World Census special forces intercepted crates of smuggled weapons to determine which nations have the largest arms industry.",
+      "rdesc": "World Census special forces intercepted crates of smuggled weapons to determine which regions have the largest arms industry."
+    }
+  },
+  "17": {
+    "censusname": "Largest Agricultural Sector",
+    "censusscale": "Mu-Bah-Daggs Productivity Index",
+    "censusdesc": {
+      "ndesc": "World Census bean-counters on horseback guided herds of cattle to slaughter in order to determine which nations have the largest agricultural sectors.",
+      "rdesc": "World Census bean-counters on horseback guided herds of cattle to slaughter in order to determine which regions have the largest agricultural sectors."
+    }
+  },
+  "18": {
+    "censusname": "Largest Soda Pop Sector",
+    "censusscale": "Addison-Fukk Productivity Rating",
+    "censusdesc": {
+      "ndesc": "The World Census recorded sales of fizzy syrup water in order to determine which nations have the largest beverage industries.",
+      "rdesc": "The World Census recorded sales of fizzy syrup water in order to determine which regions have the largest beverage industries."
+    }
+  },
+  "19": {
+    "censusname": "Largest Timber Woodchipping Industry",
+    "censusscale": "Tasmanian Pulp Environmental Export Index",
+    "censusdesc": {
+      "ndesc": "The World Census measured the rate of desertification in order to calculate which nations have the largest timber industry.",
+      "rdesc": "The World Census measured the rate of desertification in order to calculate which regions have the largest timber industry."
+    }
+  },
+  "20": {
+    "censusname": "Largest Mining Sector",
+    "censusscale": "Blue Sky Asbestos Index",
+    "censusdesc": {
+      "ndesc": "World Census experts measured the volume of stuff removed from the ground to determine which nations have the largest mining industries.",
+      "rdesc": "World Census experts measured the volume of stuff removed from the ground to determine which regions have the largest mining industries."
+    }
+  },
+  "21": {
+    "censusname": "Largest Insurance Industry",
+    "censusscale": "Risk Expulsion Effectiveness Rating",
+    "censusdesc": {
+      "ndesc": "The World Census posed as door-to-door salespeople in order to establish which nations have the most extensive Insurance industries.",
+      "rdesc": "The World Census posed as door-to-door salespeople in order to establish which regions have the most extensive Insurance industries."
+    }
+  },
+  "22": {
+    "censusname": "Largest Furniture Restoration Industry",
+    "censusscale": "Spitz-Pollish Productivity Index",
+    "censusdesc": {
+      "ndesc": "World Census analysts spend quiet weekends in the countryside in order to determine which nations have the largest Furniture Restoration industries.",
+      "rdesc": "World Census analysts spend quiet weekends in the countryside in order to determine which regions have the largest Furniture Restoration industries."
+    }
+  },
+  "23": {
+    "censusname": "Largest Retail Industry",
+    "censusscale": "Shrinkwrap Consignment Productivity Index",
+    "censusdesc": {
+      "ndesc": "The World Census estimated levels of employee ennui to determine which nations have the largest retail industries.",
+      "rdesc": "The World Census estimated levels of employee ennui to determine which regions have the largest retail industries."
+    }
+  },
+  "24": {
+    "censusname": "Largest Publishing Industry",
+    "censusscale": "Bella Potter Productivity e-Index",
+    "censusdesc": {
+      "ndesc": "The World Census tallied social media complaints from students regarding overpriced textbooks to determine which nations have the largest book publishing industries.",
+      "rdesc": "The World Census tallied social media complaints from students regarding overpriced textbooks to determine which regions have the largest book publishing industries."
+    }
+  },
+  "25": {
+    "censusname": "Largest Gambling Industry",
+    "censusscale": "Kelly Criterion Productivity Index",
+    "censusdesc": {
+      "ndesc": "The World Census tailed known underworld figures in order to determine which nations have the largest gambling industries.",
+      "rdesc": "The World Census tailed known underworld figures in order to determine which regions have the largest gambling industries."
+    }
+  },
+  "26": {
+    "censusname": "Largest Manufacturing Sector",
+    "censusscale": "Gooback-Jerbs Productivity Index",
+    "censusdesc": {
+      "ndesc": "World Census bean-counters tabulated data from across several industries in order to determine which nations have the largest Manufacturing sectors.",
+      "rdesc": "World Census bean-counters tabulated data from across several industries in order to determine which regions have the largest Manufacturing sectors."
+    }
+  },
+  "27": {
+    "censusname": "Largest Governments",
+    "censusscale": "Bureaucratic Comprehensiveness Rating Scale Index",
+    "censusdesc": {
+      "ndesc": "World Census agents lined up at public agencies around the world in order to study the extent of government in nations, taking into consideration economic output, social and cultural significance, and raw size.",
+      "rdesc": "World Census agents lined up at public agencies around the world in order to study the extent of government in regions, taking into consideration economic output, social and cultural significance, and raw size."
+    }
+  },
+  "28": {
+    "censusname": "Largest Welfare Programs",
+    "censusscale": "Safety Net Mesh Density Rating",
+    "censusdesc": {
+      "ndesc": "Governments ranked highly spend the most on social welfare programs. Nations ranked low tend to have weak or non-existent government welfare.",
+      "rdesc": "Governments ranked highly spend the most on social welfare programs. Regions ranked low tend to have weak or non-existent government welfare."
+    }
+  },
+  "29": {
+    "censusname": "Most Extensive Public Healthcare",
+    "censusscale": "Theresa-Nightingale Rating",
+    "censusdesc": {
+      "ndesc": "World Census interns were infected with obscure diseases in order to test which nations had the most effective and well-funded public healthcare facilities.",
+      "rdesc": "World Census interns were infected with obscure diseases in order to test which regions had the most effective and well-funded public healthcare facilities."
+    }
+  },
+  "30": {
+    "censusname": "Most Advanced Law Enforcement",
+    "censusscale": "Orwell Orderliness Index",
+    "censusdesc": {
+      "ndesc": "World Census interns were framed for minor crimes in order to measure the response times, effectiveness, and amount of firepower deployed by the law enforcement agencies of different nations.",
+      "rdesc": "World Census interns were framed for minor crimes in order to measure the response times, effectiveness, and amount of firepower deployed by the law enforcement agencies of different regions."
+    }
+  },
+  "31": {
+    "censusname": "Most Subsidized Industry",
+    "censusscale": "Gilded Widget Scale",
+    "censusdesc": {
+      "ndesc": "Nations ranked highly spend the most on developing and supporting industry, a practice known as 'corporate welfare.'",
+      "rdesc": "Regions ranked highly spend the most on developing and supporting industry, a practice known as 'corporate welfare.'"
+    }
+  },
+  "32": {
+    "censusname": "Most Devout",
+    "censusscale": "prayers per hour",
+    "censusdesc": {
+      "ndesc": "World Census Inquisitors conducted rigorous one-on-one interviews probing the depth of citizens' beliefs in order to determine which nations were the most devout.",
+      "rdesc": "World Census Inquisitors conducted rigorous one-on-one interviews probing the depth of citizens' beliefs in order to determine which regions were the most devout."
+    }
+  },
+  "33": {
+    "censusname": "Most Income Equality",
+    "censusscale": "Marx-Engels Emancipation Scale",
+    "censusdesc": {
+      "ndesc": "World Census boffins calculated the difference in incomes between the richest and poorest citizens, where a score of 50 would mean that poor incomes are 50% of rich incomes.",
+      "rdesc": "World Census boffins calculated the difference in incomes between the richest and poorest citizens, where a score of 50 would mean that poor incomes are 50% of rich incomes."
+    }
+  },
+  "34": {
+    "censusname": "Nicest Citizens",
+    "censusscale": "average smiles per day",
+    "censusdesc": {
+      "ndesc": "World Census sociology experts studied citizens from various nations to determine which seemed most friendly and concerned for others.",
+      "rdesc": "World Census sociology experts studied citizens from various regions to determine which seemed most friendly and concerned for others."
+    }
+  },
+  "35": {
+    "censusname": "Rudest Citizens",
+    "censusscale": "insults per minute",
+    "censusdesc": {
+      "ndesc": "World Census experts telephoned citizens from all nations at just before dinner time, in a study to determine which populations were most brash, rude, or brusque.",
+      "rdesc": "World Census experts telephoned citizens from all regions at just before dinner time, in a study to determine which populations were most brash, rude, or brusque."
+    }
+  },
+  "36": {
+    "censusname": "Smartest Citizens",
+    "censusscale": "quips per hour",
+    "censusdesc": {
+      "ndesc": "The World Census eavesdropped on conversations in coffee shops, on campuses, and around cinemas in order to determine which nations have the most quick-witted, insightful, and knowledgeable citizens.",
+      "rdesc": "The World Census eavesdropped on conversations in coffee shops, on campuses, and around cinemas in order to determine which regions have the most quick-witted, insightful, and knowledgeable citizens."
+    }
+  },
+  "37": {
+    "censusname": "Most Ignorant Citizens",
+    "censusscale": "missed references per hour",
+    "censusdesc": {
+      "ndesc": "The World Census studied which nations seemed to have the greatest numbers of citizens that fell into the categories \"ignorant,\" \"oblivious,\" or \"just plain dumb.\"",
+      "rdesc": "The World Census studied which regions seemed to have the greatest numbers of citizens that fell into the categories \"ignorant,\" \"oblivious,\" or \"just plain dumb.\""
+    }
+  },
+  "38": {
+    "censusname": "Most Politically Apathetic Citizens",
+    "censusscale": "Whatever",
+    "censusdesc": {
+      "ndesc": "These results were determined by seeing how many citizens of each nation answered a recent World Census survey on the local political situation by ticking the \"Don't Give a Damn\" box.",
+      "rdesc": "These results were determined by seeing how many citizens of each region answered a recent World Census survey on the local political situation by ticking the \"Don't Give a Damn\" box."
+    }
+  },
+  "39": {
+    "censusname": "Healthiest Citizens",
+    "censusscale": "bananas ingested per day",
+    "censusdesc": {
+      "ndesc": "A measure of the general physical health of citizens in each nation.",
+      "rdesc": "A measure of the general physical health of citizens in each region."
+    }
+  },
+  "40": {
+    "censusname": "Most Cheerful Citizens",
+    "censusscale": "Percentage Of Water Glasses Perceived Half-Full",
+    "censusdesc": {
+      "ndesc": "The World Census shared cheeky grins with citizens around the world in order to determine which were the most relentlessly cheerful.",
+      "rdesc": "The World Census shared cheeky grins with citizens around the world in order to determine which were the most relentlessly cheerful."
+    }
+  },
+  "41": {
+    "censusname": "Best Weather",
+    "censusscale": "meters of sunlight",
+    "censusdesc": {
+      "ndesc": "The following nations were determined to have the best all-round weather.",
+      "rdesc": "The following regions were determined to have the best all-round weather."
+    }
+  },
+  "42": {
+    "censusname": "Lowest Crime Rates",
+    "censusscale": "law-abiding acts per hour",
+    "censusdesc": {
+      "ndesc": "World Census agents attempted to lure citizens into committing various crimes in order to test the reluctance of citizens to break the law.",
+      "rdesc": "World Census agents attempted to lure citizens into committing various crimes in order to test the reluctance of citizens to break the law."
+    }
+  },
+  "43": {
+    "censusname": "Safest",
+    "censusscale": "Bubble-Rapp Safety Rating",
+    "censusdesc": {
+      "ndesc": "World Census agents tested the sharpness of household objects, the softness of children's play equipment, and the survival rate of people taking late walks to determine how safe each nation is to visit.",
+      "rdesc": "World Census agents tested the sharpness of household objects, the softness of children's play equipment, and the survival rate of people taking late walks to determine how safe each region is to visit."
+    }
+  },
+  "44": {
+    "censusname": "Longest Average Lifespans",
+    "censusscale": "years",
+    "censusdesc": {
+      "ndesc": "Nations ranked highly have lower rates of preventable death, with their citizens enjoying longer average lifespans.",
+      "rdesc": "Regions ranked highly have lower rates of preventable death, with their citizens enjoying longer average lifespans."
+    }
+  },
+  "45": {
+    "censusname": "Most Extreme",
+    "censusscale": "Paul-Nader Subjective Decentrality Index",
+    "censusdesc": {
+      "ndesc": "The World Census ranked nations on the basis of how odd, extreme, or fundamentalist their social, economic, and political systems are.",
+      "rdesc": "The World Census ranked regions on the basis of how odd, extreme, or fundamentalist their social, economic, and political systems are."
+    }
+  },
+  "46": {
+    "censusname": "Most Advanced Defense Forces",
+    "censusscale": "Total War Preparedness Rating",
+    "censusdesc": {
+      "ndesc": "Nations ranked highly spend the most on national defense, and are most secure against foreign aggression.",
+      "rdesc": "Regions ranked highly spend the most on regional defense, and are most secure against foreign aggression."
+    }
+  },
+  "47": {
+    "censusname": "Most Pacifist",
+    "censusscale": "cheeks turned per day",
+    "censusdesc": {
+      "ndesc": "Nations ranked highly pursue diplomatic solutions rather than military ones in the international arena, have small or nonexistent militaries, and peace-loving citizens.",
+      "rdesc": "Regions ranked highly pursue diplomatic solutions rather than military ones in the international arena, have small or nonexistent militaries, and peace-loving citizens."
+    }
+  },
+  "48": {
+    "censusname": "Most Pro-Market",
+    "censusscale": "Rand Index",
+    "censusdesc": {
+      "ndesc": "This data was compiled by surveying a random sample of businesses with the question, \"Do you believe the government is committed to free market policies?\"",
+      "rdesc": "This data was compiled by surveying a random sample of businesses with the question, \"Do you believe the government is committed to free market policies?\""
+    }
+  },
+  "49": {
+    "censusname": "Highest Average Tax Rates",
+    "censusscale": "Effective Tax Rate",
+    "censusdesc": {
+      "ndesc": "Although some nations have a flat tax rate for all citizens while others tax the rich more heavily than the poor, the World Census used averages to rank the world's most taxing governments.",
+      "rdesc": "Although some regions have a flat tax rate for all citizens while others tax the rich more heavily than the poor, the World Census used averages to rank the world's most taxing governments."
+    }
+  },
+  "50": {
+    "censusname": "Lowest Overall Tax Burden",
+    "censusscale": "Hayek Index",
+    "censusdesc": {
+      "ndesc": "World Census financial experts assessed nations across a range of direct and indirect measures in order to determine which placed the lowest tax burden on their citizens.",
+      "rdesc": "World Census financial experts assessed regions across a range of direct and indirect measures in order to determine which placed the lowest tax burden on their citizens."
+    }
+  },
+  "51": {
+    "censusname": "Most Corrupt Governments",
+    "censusscale": "kickbacks per hour",
+    "censusdesc": {
+      "ndesc": "World Census officials visited a range of government departments and recorded how frequently bribes were required to complete simple administrative requests.",
+      "rdesc": "World Census officials visited a range of government departments and recorded how frequently bribes were required to complete simple administrative requests."
+    }
+  },
+  "52": {
+    "censusname": "Least Corrupt Governments",
+    "censusscale": "percentage of bribes refused",
+    "censusdesc": {
+      "ndesc": "World Census agents tempted government officials with financial and other inducements to bend the rules and recorded how often their proposals were declined.",
+      "rdesc": "World Census agents tempted government officials with financial and other inducements to bend the rules and recorded how often their proposals were declined."
+    }
+  },
+  "53": {
+    "censusname": "Most Authoritarian",
+    "censusscale": "milliStalins",
+    "censusdesc": {
+      "ndesc": "World Census staff loitered innocuously in various public areas and recorded the length of time that passed before they were approached by dark-suited officials.",
+      "rdesc": "World Census staff loitered innocuously in various public areas and recorded the length of time that passed before they were approached by dark-suited officials."
+    }
+  },
+  "54": {
+    "censusname": "Most Rebellious Youth",
+    "censusscale": "Stark-Dean Displacement Index",
+    "censusdesc": {
+      "ndesc": "World Census observers counted the number of times their car stereo was stolen from outside fast food stores to determine which nations have relatively high levels of youth-related crime.",
+      "rdesc": "World Census observers counted the number of times their car stereo was stolen from outside fast food stores to determine which regions have relatively high levels of youth-related crime."
+    }
+  },
+  "55": {
+    "censusname": "Most Cultured",
+    "censusscale": "Snufflebottom-Wiggendum Pentatonic Scale",
+    "censusdesc": {
+      "ndesc": "After spending many tedious hours in coffee shops and concert halls, World Census experts have found the following nations to be the most cultured.",
+      "rdesc": "After spending many tedious hours in coffee shops and concert halls, World Census experts have found the following regions to be the most cultured."
+    }
+  },
+  "56": {
+    "censusname": "Highest Workforce Participation Rate",
+    "censusscale": "Workforce Participation Rate",
+    "censusdesc": {
+      "ndesc": "World Census experts studied the ratings of daytime television chat shows to estimate the percentage of citizens who are employed.",
+      "rdesc": "World Census experts studied the ratings of daytime television chat shows to estimate the percentage of citizens who are employed."
+    }
+  },
+  "57": {
+    "censusname": "Most Advanced Public Transport",
+    "censusscale": "Societal Mobility Rating",
+    "censusdesc": {
+      "ndesc": "World Census experts captured, tagged, and released trains in order to identify which nations have the most extensive, well-funded public transportation systems.",
+      "rdesc": "World Census experts captured, tagged, and released trains in order to identify which regions have the most extensive, well-funded public transportation systems."
+    }
+  },
+  "58": {
+    "censusname": "Most Popular Tourist Destinations",
+    "censusscale": "tourists per hour",
+    "censusdesc": {
+      "ndesc": "World Census experts tracked millions of international tourists in order to determine the world's favourite nations to sight-see.",
+      "rdesc": "World Census experts tracked millions of international tourists in order to determine the world's favourite regions to sight-see."
+    }
+  },
+  "59": {
+    "censusname": "Most Armed",
+    "censusscale": "weapons per person",
+    "censusdesc": {
+      "ndesc": "World Census experts took their lives into their hands in order to ascertain the average number of deadly weapons per citizen.",
+      "rdesc": "World Census experts took their lives into their hands in order to ascertain the average number of deadly weapons per citizen."
+    }
+  },
+  "60": {
+    "censusname": "Highest Drug Use",
+    "censusscale": "Pineapple Fondness Rating",
+    "censusdesc": {
+      "ndesc": "World Census experts sampled many cakes of dubious content to determine which nations' citizens consume the most recreational drugs.",
+      "rdesc": "World Census experts sampled many cakes of dubious content to determine which regions' citizens consume the most recreational drugs."
+    }
+  },
+  "61": {
+    "censusname": "Fattest Citizens",
+    "censusscale": "Obesity Rate",
+    "censusdesc": {
+      "ndesc": "World Census takers tracked the sale of Cheetos and Twinkies to ascertain which nations most enjoyed the \"kind bud.\"",
+      "rdesc": "World Census takers tracked the sale of Cheetos and Twinkies to ascertain which regions most enjoyed the \"kind bud.\""
+    }
+  },
+  "62": {
+    "censusname": "Most Secular",
+    "censusscale": "Atheism Rate",
+    "censusdesc": {
+      "ndesc": "World Census experts studied which citizens seemed least concerned about eternal damnation, spiritual awakeness, and chakra wellbeing in order to determine the most godforsaken nations.",
+      "rdesc": "World Census experts studied which citizens seemed least concerned about eternal damnation, spiritual awakeness, and chakra wellbeing in order to determine the most godforsaken regions."
+    }
+  },
+  "63": {
+    "censusname": "Most Beautiful Environments",
+    "censusscale": "pounds of wildlife per square mile",
+    "censusdesc": {
+      "ndesc": "World Census researchers spent many arduous weeks lying on beaches and trekking through rainforests to compile a definitive list of the most attractive and best cared for environments.",
+      "rdesc": "World Census researchers spent many arduous weeks lying on beaches and trekking through rainforests to compile a definitive list of the most attractive and best cared for environments."
+    }
+  },
+  "64": {
+    "censusname": "Most Avoided",
+    "censusscale": "Kardashian Reflex Score",
+    "censusdesc": {
+      "ndesc": "Nations ranked highly are considered by many to be the most inhospitable, charmless, and ghastly places to spend a vacation, or, indeed, any time at all.",
+      "rdesc": "Regions ranked highly are considered by many to be the most inhospitable, charmless, and ghastly places to spend a vacation, or, indeed, any time at all."
+    }
+  },
+  "65": {
+    "censusname": "Most Influential",
+    "censusscale": "Soft Power Disbursement Rating",
+    "censusdesc": {
+      "ndesc": "World Census experts spent many evenings loitering in the corridors of power in order to determine which nations were the greatest international diplomacy heavyweights.",
+      "rdesc": "World Census experts spent many evenings loitering in the corridors of power in order to determine which regions were the greatest international diplomacy heavyweights."
+    }
+  },
+  "66": {
+    "censusname": "Most World Assembly Endorsements",
+    "censusscale": "valid endorsements",
+    "censusdesc": {
+      "ndesc": "World Census staff pored through World Assembly records to determine which nations were the most endorsed by others in their region.",
+      "rdesc": "World Census staff pored through World Assembly records to determine the average number of endorsements per nation in each region."
+    }
+  },
+  "67": {
+    "censusname": "Most Average",
+    "censusscale": "Average Standardized Normality Scale",
+    "censusdesc": {
+      "ndesc": "World Census staff took time out to pay tribute to those most overlooked of nations: the determinedly average.",
+      "rdesc": "World Census staff took time out to pay tribute to those most overlooked of regions: the determinedly average."
+    }
+  },
+  "68": {
+    "censusname": "Most Developed",
+    "censusscale": "Human Development Index",
+    "censusdesc": {
+      "ndesc": "The World Census compiles a \"Human Development Index\" by measuring citizens' average life expectancy, education, and income.",
+      "rdesc": "The World Census compiles a \"Human Development Index\" by measuring citizens' average life expectancy, education, and income."
+    }
+  },
+  "69": {
+    "censusname": "Most Primitive",
+    "censusscale": "Scary Big Number Scale",
+    "censusdesc": {
+      "ndesc": "Nations were ranked by World Census officials based on the number of natural phenomena attributed to the unknowable will of animal-based spirit gods.",
+      "rdesc": "Regions were ranked by World Census officials based on the number of natural phenomena attributed to the unknowable will of animal-based spirit gods."
+    }
+  },
+  "70": {
+    "censusname": "Most Scientifically Advanced",
+    "censusscale": "Kurzweil Singularity Index",
+    "censusdesc": {
+      "ndesc": "World Census researchers quantified national scientific advancement by quizzing random citizens about quantum chromodynamics, space-time curvature and stem cell rejuvenation therapies. Responses based on Star Trek were discarded.",
+      "rdesc": "World Census researchers quantified regional scientific advancement by quizzing random citizens about quantum chromodynamics, space-time curvature and stem cell rejuvenation therapies. Responses based on Star Trek were discarded."
+    }
+  },
+  "71": {
+    "censusname": "Most Inclusive",
+    "censusscale": "Mandela-Wollstonecraft Non-Discrimination Index",
+    "censusdesc": {
+      "ndesc": "The World Census ranked nations based on whether all citizens were commonly treated as equally valuable members of society.",
+      "rdesc": "The World Census ranked regions based on whether all citizens were commonly treated as equally valuable members of society."
+    }
+  },
+  "72": {
+    "censusname": "Highest Average Incomes",
+    "censusscale": "Standard Monetary Units",
+    "censusdesc": {
+      "ndesc": "The World Census carefully compared the average spending power of citizens in each nation.",
+      "rdesc": "The World Census carefully compared the average spending power of citizens in each region."
+    }
+  },
+  "73": {
+    "censusname": "Highest Poor Incomes",
+    "censusscale": "Standard Monetary Units",
+    "censusdesc": {
+      "ndesc": "The World Census studied the spending power of the poorest 10% of citizens in each nation.",
+      "rdesc": "The World Census studied the spending power of the poorest 10% of citizens in each region."
+    }
+  },
+  "74": {
+    "censusname": "Highest Wealthy Incomes",
+    "censusscale": "Standard Monetary Units",
+    "censusdesc": {
+      "ndesc": "The World Census studied the spending power of the richest 10% of citizens in each nation.",
+      "rdesc": "The World Census studied the spending power of the richest 10% of citizens in each region."
+    }
+  },
+  "75": {
+    "censusname": "Most Advanced Public Education",
+    "censusscale": "Edu-tellignce\\u00AE Test Score",
+    "censusdesc": {
+      "ndesc": "Fresh-faced World Census agents infiltrated schools with varying degrees of success in order to determine which nations had the most widespread, well-funded, and advanced public education programs.",
+      "rdesc": "Fresh-faced World Census agents infiltrated schools with varying degrees of success in order to determine which regions had the most widespread, well-funded, and advanced public education programs."
+    }
+  },
+  "76": {
+    "censusname": "Highest Economic Output",
+    "censusscale": "Standard Monetary Units",
+    "censusdesc": {
+      "ndesc": "World Census bean-counters crunched the numbers to calculate national Gross Domestic Product. Older nations, with higher populations, were noted to have a distinct advantage.",
+      "rdesc": "World Census bean-counters crunched the numbers to calculate regional Gross Domestic Product. Older regions, with higher populations, were noted to have a distinct advantage."
+    }
+  },
+  "77": {
+    "censusname": "Highest Crime Rates",
+    "censusscale": "crimes per hour",
+    "censusdesc": {
+      "ndesc": "World Census interns were dispatched to seedy back alleys in order to determine which nations have the highest crime rates.",
+      "rdesc": "World Census interns were dispatched to seedy back alleys in order to determine which regions have the highest crime rates."
+    }
+  },
+  "78": {
+    "censusname": "Highest Foreign Aid Spending",
+    "censusscale": "Clooney Contribution Index",
+    "censusdesc": {
+      "ndesc": "The World Census intercepted food drops in several war-torn regions to determine which nations spent the most on international aid.",
+      "rdesc": "The World Census intercepted food drops in several war-torn regions to determine which regions spent the most on international aid."
+    }
+  },
+  "79": {
+    "censusname": "Largest Black Market",
+    "censusscale": "Standard Monetary Units",
+    "censusdesc": {
+      "ndesc": "World Census agents tracked \"off the books\" deals and handshake agreements in order to study the size of nations' informal economies.",
+      "rdesc": "World Census agents tracked \"off the books\" deals and handshake agreements in order to study the size of regions' informal economies."
+    }
+  },
+  "80": {
+    "censusname": "Most Stationary",
+    "censusscale": "days",
+    "censusdesc": {
+      "ndesc": "Long-term World Census surveillance revealed which nations have been resident in their current region for the longest time.",
+      "rdesc": "Long-term World Census surveillance revealed which regions have the most physically grounded nations."
+    }
+  },
+  "81": {
+    "censusname": "Most Survivors",
+    "censusscale": "survivors",
+    "censusdesc": {
+      "ndesc": "The following nations have the greatest number of surviving citizens.",
+      "rdesc": "The following regions have the most survivors per nation."
+    }
+  },
+  "82": {
+    "censusname": "Most Zombies",
+    "censusscale": "zombies",
+    "censusdesc": {
+      "ndesc": "The following nations have the greatest number of zombified citizens.",
+      "rdesc": "The following regions have the most zombies per nation."
+    }
+  },
+  "83": {
+    "censusname": "Most Dead",
+    "censusscale": "bodies",
+    "censusdesc": {
+      "ndesc": "The following nations have the greatest number of dead citizens.",
+      "rdesc": "The following regions have the most dead per nation."
+    }
+  },
+  "84": {
+    "censusname": "Most Zombified",
+    "censusscale": "Romero-Brooks Index",
+    "censusdesc": {
+      "ndesc": "The following nations have the highest fraction of zombies among the animate.",
+      "rdesc": "The following regions have the most zombies per survivor per nation."
+    }
+  },
+  "85": {
+    "censusname": "Highest Disposable Incomes",
+    "censusscale": "Standard Monetary Units",
+    "censusdesc": {
+      "ndesc": "The World Census calculated the average incomes of citizens after paying tax.",
+      "rdesc": "The World Census calculated the average incomes of citizens after paying tax."
+    }
+  },
+  "86": {
+    "censusname": "Most Valuable International Artwork",
+    "censusscale": "Bank",
+    "censusdesc": {
+      "ndesc": "Some nations attempt to collect signature artworks of other nations, developing collections known as \"decks.\" The World Census has estimated their value.",
+      "rdesc": "Some regions attempt to collect signature artworks of other regions, developing collections known as \"decks.\" The World Census has estimated their value."
+    }
+  },
+  "87": {
+    "censusname": "Most Patriotic",
+    "censusscale": "flags saluted per person per day",
+    "censusdesc": {
+      "ndesc": "World Census data collectors measured the fervor with which citizens believed their own nation was the greatest of all.",
+      "rdesc": "World Census data collectors measured the fervor with which citizens believed their own region was the greatest of all."
+    }
+  },
+  "88": {
+    "censusname": "Highest Food Quality",
+    "censusscale": "Meeshlin-Starr Index",
+    "censusdesc": {
+      "ndesc": "Professional food critics dined out at restaurants and popped into home kitchens to judge ingredient quality, creativity, and diversity of food.",
+      "rdesc": "Professional food critics dined out at restaurants and popped into home kitchens to judge ingredient quality, creativity, and diversity of food."
+    }
+  },
+  "89": {
+    "censusname": "Most Accessible",
+    "censusscale": "Keller-Reeve Index",
+    "censusdesc": {
+      "ndesc": "World Census workers raced through nations' cities on wheelchairs to see how many buildings they could reach.",
+      "rdesc": "World Census workers raced through regions' cities on wheelchairs to see how many buildings they could reach."
+    }
+  }
+}
