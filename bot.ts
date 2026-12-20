@@ -220,7 +220,8 @@ app.command("/national-issues", async ({command, ack, respond,logger}) => {
             for (const option of issueItem.options) {await reactToMessage(command.channel_id, numberWords[Number(option.id)], issueMessage.ts!);};
             // await issueItem.options.forEach(option => {reactToMessage(command.channel_id, numberWords[Number(option.id)], issueMessage.ts!);});
 
-            await sleep(3);
+            await sleep(votingPeriodMin);
+            // await sleep(3);
             // const reactions = await readReactions(command.channel_id, issueMessage.ts!);
             const ranked = await tallyVotes(command.channel_id, issueMessage.ts!); // readReactions is alr called here
             // await app.client.chat.update({ channel: command.channel_id, ts: issueMessage.ts!, text: ``});
@@ -248,7 +249,6 @@ ${String(answerResponse?.rankings?.join("\n"))}
         }
         // yea how I gonna do multiple at once and wait each one. if I want one by one this will help but might make voting impossible
 
-        // await sleep(votingPeriodMin);
         // await new Promise((resolve) => setTimeout(resolve, votingPeriodMin * 1000 * 60 ))
         // use @std/async/delay? to add abort with button?
         
@@ -591,10 +591,14 @@ async function writeDispatch() {
 }
 // Runs every 5 hours 
 Deno.cron("Fetch Daily Issues", "0 */5 * * *", async () => {
-    const rawIssues : any = await fetchIssues();
-    const parsedIssues = await parseIssues(rawIssues);
-
-    await postIssues(chamberChannel!, parsedIssues);
+    try {
+        const rawIssues : any = await fetchIssues();
+        const parsedIssues = await parseIssues(rawIssues);
+            
+        await postIssues(chamberChannel!, parsedIssues);
+    } catch (error) {
+        exceptionException(error);   
+    }    
 });
 
 const CENSUS_CACHE_PATH = "./census_dictionary.json";
@@ -654,7 +658,7 @@ async function fetchRanks(id?: string) {
     logger.error(error);
     exceptionException(error);
 })*/
-async function exceptionException(exceptionerror?: string) {
+async function exceptionException(exceptionerror?: any) {
     try {
         const body = {text: `ERROR SOMETHING REALLY BAD HAPPENED HELP CHECK UOUR LOGS: ${exceptionerror}`};
         const res = await fetch(webhookUrl!, {
